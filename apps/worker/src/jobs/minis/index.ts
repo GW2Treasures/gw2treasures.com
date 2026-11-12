@@ -2,7 +2,7 @@ import { db } from '../../db';
 import { fetchApi } from '../helper/fetchApi';
 import { Job } from '../job';
 import { isEmptyObject } from '@gw2treasures/helper/is';
-import { Changes, type ProcessEntitiesData, createSubJobs, processLocalizedEntities } from '../helper/process-entities';
+import { type ProcessEntitiesData, createSubJobs, processLocalizedEntities } from '../helper/process-entities';
 import { toId } from '../helper/toId';
 import { createIcon } from '../helper/createIcon';
 import { Prisma } from '@gw2treasures/database';
@@ -28,7 +28,7 @@ export const MinisJob: Job = {
       'Mini',
       (ids) => loadLocalizedEntities('/v2/minis', ids),
       (miniId, revisionId) => ({ miniId_revisionId: { revisionId, miniId }}),
-      async (mini, version, changes) => {
+      async (mini) => {
         const iconId = await createIcon(mini.en.icon);
 
         // if this mini is one of the broken ones, load the item from the hardcoded list
@@ -41,15 +41,6 @@ export const MinisJob: Job = {
 
         const itemId = brokenItem?.id ?? mini.en.item_id;
 
-        // get achievements that require this (new) minipet as bit
-        // this did not work correctly for version 1, so it also also run as part of version 1 migrations
-        const achievementBit = changes === Changes.New || version === 1
-          ? await db.achievement.findMany({
-              where: { bitsMiniIds: { has: mini.en.id }},
-              select: { id: true }
-            })
-          : [];
-
         return {
           // the broken minipets just have "((208738))" as name, so we use the item name instead
           name_de: brokenItem?.name_de ?? mini.de.name,
@@ -59,7 +50,6 @@ export const MinisJob: Job = {
           iconId,
 
           unlockedByItems: knownItemIds.includes(itemId) ? { connect: { id: itemId }} : undefined,
-          achievementBits: { connect: achievementBit },
         } satisfies Partial<Prisma.MiniUncheckedCreateInput>;
       },
       db.mini.findMany,

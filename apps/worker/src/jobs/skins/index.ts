@@ -38,11 +38,6 @@ export const SkinsJob: Job = {
           ? { connect: await db.item.findMany({ where: { unlocksSkinIds: { has: skin.en.id }}, select: { id: true }}) }
           : undefined;
 
-        // for new skins we check if there are known achievements bits referencing it
-        const achievementBits = changes === Changes.New
-          ? { connect: await db.achievement.findMany({ where: { bitsSkinIds: { has: skin.en.id }}, select: { id: true }}) }
-          : undefined;
-
         return {
           ...names,
 
@@ -53,7 +48,6 @@ export const SkinsJob: Job = {
 
           iconId,
           unlockedByItems,
-          achievementBits,
         };
       },
       db.skin.findMany,

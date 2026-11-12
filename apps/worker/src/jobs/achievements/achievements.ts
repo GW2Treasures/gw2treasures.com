@@ -8,6 +8,7 @@ import { toId } from '../helper/toId';
 import { AchievementReward } from '@gw2api/types/data/achievement';
 import { loadLocalizedEntities } from '../helper/load-entities';
 import { achievementRelations } from './relations';
+import { reconcileAchievementTargets } from './link-targets';
 
 const CURRENT_VERSION = 10;
 // Migration history
@@ -26,6 +27,7 @@ export const AchievementsJob: Job = {
   async run(data: ProcessEntitiesData<number> | Record<string, never>) {
 
     if(isEmptyObject(data)) {
+      await reconcileAchievementTargets(db);
       return createSubJobs(
         'achievements',
         () => fetchApi('/v2/achievements'),

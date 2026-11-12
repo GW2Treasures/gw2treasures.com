@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => {
     achievementReward: { deleteMany: vi.fn(), createMany: vi.fn() },
     job: { count: vi.fn(), create: vi.fn() },
     $transaction: vi.fn(),
+    $executeRaw: vi.fn(),
   };
   return {
     db,
@@ -231,6 +232,7 @@ describe('achievement job', () => {
 
     await AchievementsJob.run({});
 
+    expect(mocks.db.$executeRaw).toHaveBeenCalledTimes(5);
     expect(mocks.db.job.create).toHaveBeenCalledTimes(2);
     expect(mocks.db.job.create).toHaveBeenCalledWith({ data: { type: 'achievements', data: { ids: [4, 1] }}});
     expect(mocks.db.job.create).toHaveBeenCalledWith({ data: { type: 'achievements', data: { ids: [2, 3, 5], removed: true }}});

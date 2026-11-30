@@ -20,7 +20,7 @@
     "@sentry/node": "11.20.0",
     "cron-parser": "5.10.7",
     "fast-average-color-node": "4.0.0",
-    "sharp": "0.35.5"
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@gw2api/types": "0.0.43",

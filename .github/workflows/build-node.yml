@@ -4,7 +4,7 @@ on:
 
 env:
   # renovate: datasource=node-version packageName=node
-  NODE_24_VERSION: 24.22.3
+  NODE_24_VERSION: 24.23.0
   # renovate: datasource=node-version packageName=node
   NODE_26_VERSION: 26.14.0
 

@@ -4,7 +4,7 @@ ARG node_version=26.14.0-alpine3.24@sha256:0b8e30cad39525bc7475b098af04fae90f37a
 # renovate: datasource=npm packageName=turbo
 ARG turbo_version=2.11.13
 # renovate: datasource=npm packageName=pnpm
-ARG pnpm_version=12.25.1
+ARG pnpm_version=12.26.0
 
 
 # common base for all stages

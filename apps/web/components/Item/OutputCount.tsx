@@ -15,7 +15,7 @@ export const OutputCount: FC<OutputCountProps> = ({ count, children }) => {
   return (
     <div className={styles.outputCount}>
       {children}
-      {count > 1 && <span>&times;<FormatNumber value={count}/></span>}
+      {count > 1 && <span>&times;&#8239;<FormatNumber value={count}/></span>}
     </div>
   );
 };

@@ -6,7 +6,7 @@ model Title {
   name_es String
   name_fr String
 
-  achievements Achievement[] @relation(name: "rewards_title")
+  achievements AchievementReward[]
 
   removedFromApi Boolean @default(false)
 

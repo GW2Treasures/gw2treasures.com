@@ -21,6 +21,7 @@ import { createMetadata } from '@/lib/metadata';
 import { getLanguage } from '@/lib/translate';
 import { BonusEvent, getBonusEvent } from '../bonus-events';
 import { AchievementTable } from '@/components/Achievement/AchievementTable';
+import { achievementTableInclude } from '@/components/Achievement/AchievementTable.data';
 
 const approvalItemId = 106773;
 
@@ -66,7 +67,7 @@ const loadItems = cache(async function loadItems() {
 const loadAchievements = cache(async function loadAchievements() {
   const achievements = await db.achievement.findMany({
     where: { achievementCategoryId },
-    include: { icon: true, rewardsItem: { select: linkProperties }, rewardsTitle: { select: { id: true, name_de: true, name_en: true, name_es: true, name_fr: true }}},
+    include: achievementTableInclude,
   });
 
   return achievements;

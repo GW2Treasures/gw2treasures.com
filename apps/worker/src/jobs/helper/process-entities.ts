@@ -26,6 +26,7 @@ export async function createSubJobs<Id extends string | number>(
   getIdsFromApi: () => Promise<Id[]>,
   findMany: (args: FindManyArgs<Id>) => Promise<{ id: Id }[]>,
   currentVersion: number,
+  options?: { migrateRemovedFromRevisions?: boolean },
 ) {
   const queuedJobs = await db.job.count({ where: { type: jobName, state: { in: ['Queued', 'Running'] }, cron: null }});
 
@@ -67,26 +68,31 @@ export async function createSubJobs<Id extends string | number>(
   let jobCount = 0;
   let idCount = 0;
 
+  const idsToProcess = [...newOrRediscoveredIds, ...knownIdsLastUpdatedOnOldBuild, ...idsToBeMigrated];
+  const removedIds = knownIds.filter((id) => !apiIds.includes(id));
+  const apiIdSet = new Set(apiIds);
+  const idsToFetch = options?.migrateRemovedFromRevisions ? idsToProcess.filter((id) => apiIdSet.has(id)) : idsToProcess;
+  const idsToRemove = options?.migrateRemovedFromRevisions
+    ? [...new Set([...removedIds, ...idsToProcess.filter((id) => !apiIdSet.has(id))])]
+    : removedIds;
+
   // create new/rediscover/update jobs
-  for(const ids of batch([...newOrRediscoveredIds, ...knownIdsLastUpdatedOnOldBuild, ...idsToBeMigrated], 200)) {
+  for(const ids of batch(idsToFetch, 200)) {
     await db.job.create({ data: { type: jobName, data: { ids }}});
     jobCount++;
     idCount += ids.length;
   }
 
-  // build list of ids that are no longer available in the api
-  const removedIds = knownIds.filter((id) => !apiIds.includes(id));
-
   // create remove jobs
   // these are separate because we can skip the api request, they have no other special casing
-  for(const ids of batch(removedIds, 200)) {
+  for(const ids of batch(idsToRemove, 200)) {
     await db.job.create({ data: { type: jobName, data: { ids, removed: true }}});
     jobCount++;
     idCount += ids.length;
   }
 
   // output
-  return `Queued ${jobCount} jobs for ${idCount} entries (${newOrRediscoveredIds.length} new, ${knownIdsLastUpdatedOnOldBuild.length} updated, ${idsToBeMigrated.length} migrated, ${removedIds.length} removed)`;
+  return `Queued ${jobCount} jobs for ${idCount} entries (${newOrRediscoveredIds.length} new, ${knownIdsLastUpdatedOnOldBuild.length} updated, ${idsToBeMigrated.length} migrated, ${idsToRemove.length} removed)`;
 }
 
 export interface ProcessEntitiesData<Id extends string | number> {
@@ -136,7 +142,7 @@ type UpdateInput<Id, HistoryId, ExtraData> = {
 
 type UpdateInputLocalized<Id, HistoryId, ExtraData> = {
   where: { id: Id },
-  data: Partial<InputDataLocalized<Id, HistoryId> & ExtraData> | { lastCheckedAt: Date },
+  data: (InputDataLocalized<Id, HistoryId> & ExtraData) | { lastCheckedAt: Date },
 };
 
 export type InputData<Id, HistoryId> = {

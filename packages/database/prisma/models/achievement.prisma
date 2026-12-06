@@ -27,20 +27,8 @@ model Achievement {
   prerequisitesIds Int[]
   prerequisiteFor  Achievement[] @relation(name: "prerequisites")
 
-  bitsItem    Item[] @relation(name: "bits_item")
-  bitsItemIds Int[]
-
-  bitsSkin    Skin[] @relation(name: "bits_skin")
-  bitsSkinIds Int[]
-
-  bitsMini    Mini[] @relation(name: "bits_mini")
-  bitsMiniIds Int[]
-
-  rewardsItem    Item[] @relation(name: "rewards_item")
-  rewardsItemIds Int[]
-
-  rewardsTitle    Title[] @relation(name: "rewards_title")
-  rewardsTitleIds Int[]
+  bits    AchievementBit[]
+  rewards AchievementReward[]
 
   unlocks Float?
 
@@ -71,6 +59,67 @@ model Achievement {
 
   @@index([createdAt])
   @@index([name_de(ops: raw("gin_trgm_ops")), name_en(ops: raw("gin_trgm_ops")), name_es(ops: raw("gin_trgm_ops")), name_fr(ops: raw("gin_trgm_ops"))], type: Gin)
+}
+
+model AchievementBit {
+  achievementId Int
+  index         Int
+  type          AchievementBitType
+  rawId         Int
+
+  text_de String?
+  text_en String?
+  text_es String?
+  text_fr String?
+
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  item   Item? @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  itemId Int?
+
+  skin   Skin? @relation(fields: [skinId], references: [id], onDelete: SetNull)
+  skinId Int?
+
+  mini   Mini? @relation(fields: [miniId], references: [id], onDelete: SetNull)
+  miniId Int?
+
+  @@id([achievementId, index])
+  @@index([type, rawId])
+  @@index([itemId])
+  @@index([skinId])
+  @@index([miniId])
+}
+
+enum AchievementBitType {
+  Item
+  Skin
+  Minipet
+}
+
+model AchievementReward {
+  achievementId Int
+  index         Int
+  type          AchievementRewardType
+  rawId         Int
+  count         Int?
+
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  item   Item? @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  itemId Int?
+
+  title   Title? @relation(fields: [titleId], references: [id], onDelete: SetNull)
+  titleId Int?
+
+  @@id([achievementId, index])
+  @@index([type, rawId])
+  @@index([itemId])
+  @@index([titleId])
+}
+
+enum AchievementRewardType {
+  Item
+  Title
 }
 
 enum MasteryRegion {

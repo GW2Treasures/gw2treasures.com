@@ -46,8 +46,8 @@ model Item {
   mysticForgeIngredient   MysticForgeIngredientItem[] @relation("mystic_forge_ingredient")
 
   // achievements
-  achievementRewards Achievement[] @relation(name: "rewards_item")
-  achievementBits    Achievement[] @relation(name: "bits_item")
+  achievementRewards AchievementReward[]
+  achievementBits    AchievementBit[]
 
   // items
   suffixItems   Item[] @relation(name: "suffix")

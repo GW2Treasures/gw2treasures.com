@@ -2,7 +2,7 @@ import { db } from '../../db';
 import { fetchApi } from '../helper/fetchApi';
 import { Job } from '../job';
 import { isEmptyObject } from '@gw2treasures/helper/is';
-import { Changes, type ProcessEntitiesData, createSubJobs, processLocalizedEntities } from '../helper/process-entities';
+import { type ProcessEntitiesData, createSubJobs, processLocalizedEntities } from '../helper/process-entities';
 import { getNamesWithFallback } from '../helper/helper';
 import { loadLocalizedEntities } from '../helper/load-entities';
 
@@ -24,17 +24,11 @@ export const TitlesJob: Job = {
       'Title',
       (ids) => loadLocalizedEntities('/v2/titles', ids),
       (titleId, revisionId) => ({ titleId_revisionId: { revisionId, titleId }}),
-      async (title, version, changes) => {
+      (title) => {
         const names = getNamesWithFallback(title);
-
-        // for new titles we check if there are known achievements granting it
-        const achievements = changes === Changes.New
-          ? { connect: await db.achievement.findMany({ where: { rewardsTitleIds: { has: title.en.id }}, select: { id: true }}) }
-          : undefined;
 
         return {
           ...names,
-          achievements,
         };
       },
       db.title.findMany,

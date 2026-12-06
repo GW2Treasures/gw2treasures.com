@@ -4,7 +4,6 @@ import { db } from '@/lib/prisma';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { notFound } from 'next/navigation';
 import { MiniInfobox } from '@/components/Mini/MiniInfobox';
-import { linkProperties } from '@/lib/linkProperties';
 import { localizedName } from '@/lib/localizedName';
 import { ItemTable } from '@/components/ItemTable/ItemTable';
 import { ItemTableContext } from '@/components/ItemTable/ItemTableContext';
@@ -14,6 +13,7 @@ import { pageView } from '@/lib/pageView';
 import { cache } from '@/lib/cache';
 import { MiniTooltip } from '@/components/Mini/MiniTooltip';
 import { AchievementTable } from '@/components/Achievement/AchievementTable';
+import { achievementTableRelation, uniqueAchievements } from '@/components/Achievement/AchievementTable.data';
 import type { Mini } from '@gw2api/types/data/mini';
 import { Wardrobe } from './wardrobe';
 import { createMetadata } from '@/lib/metadata';
@@ -25,7 +25,7 @@ const getMini = cache(async (id: number, language: Language) => {
       where: { id },
       include: {
         icon: true,
-        achievementBits: { include: { icon: true, rewardsItem: { select: linkProperties }, rewardsTitle: { select: { id: true, name_de: true, name_en: true, name_es: true, name_fr: true }}}},
+        achievementBits: achievementTableRelation,
       }
     }),
     db.revision.findFirst({ where: { [`currentMini_${language}`]: { id }}}),
@@ -49,6 +49,7 @@ async function MiniPage ({ params }: MiniPageProps) {
   await pageView('mini', miniId);
 
   const data: Mini = JSON.parse(revision.data);
+  const achievements = uniqueAchievements(mini.achievementBits);
 
   const name = data.name && data.name !== '((208738))'
     ? data.name
@@ -65,8 +66,8 @@ async function MiniPage ({ params }: MiniPageProps) {
 
       <Wardrobe miniId={mini.id}/>
 
-      {mini.achievementBits.length > 0 && (
-        <AchievementTable language={language} achievements={mini.achievementBits}>
+      {achievements.length > 0 && (
+        <AchievementTable language={language} achievements={achievements}>
           {(table, columnSelect) => (
             <>
               <Headline id="achievements" actions={columnSelect}>Achievements</Headline>

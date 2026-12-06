@@ -9,8 +9,8 @@ model Mini {
   icon   Icon? @relation(fields: [iconId], references: [id])
   iconId Int?
 
-  unlockedByItems Item[]        @relation("unlock")
-  achievementBits Achievement[] @relation(name: "bits_mini")
+  unlockedByItems Item[]           @relation("unlock")
+  achievementBits AchievementBit[]
 
   unlocks Float?
 

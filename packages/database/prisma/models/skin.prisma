@@ -15,7 +15,7 @@ model Skin {
   weight  String?
 
   unlockedByItems Item[]
-  achievementBits Achievement[] @relation(name: "bits_skin")
+  achievementBits AchievementBit[]
 
   unlocks Float?
 

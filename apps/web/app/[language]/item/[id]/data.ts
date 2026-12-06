@@ -3,6 +3,7 @@ import { db } from '@/lib/prisma';
 import { linkProperties, linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import { cache } from '@/lib/cache';
 import type { Item } from '@gw2api/types/data/item';
+import { achievementTableRelation } from '@/components/Achievement/AchievementTable.data';
 
 export const getItem = cache((id: number, language: Language) => {
   return db.item.findUnique({
@@ -14,13 +15,13 @@ export const getItem = cache((id: number, language: Language) => {
         orderBy: { revision: { createdAt: 'desc' }}
       },
       icon: true,
-      unlocksSkin: { select: { ...linkProperties, weight: true, type: true, subtype: true, unlocks: true, achievementBits: { include: { icon: true, rewardsItem: { select: linkProperties }, rewardsTitle: { select: { id: true, name_de: true, name_en: true, name_es: true, name_fr: true }}}}}},
-      unlocksMinis: { select: { ...linkPropertiesWithoutRarity, unlocks: true, achievementBits: { include: { icon: true, rewardsItem: { select: linkProperties }, rewardsTitle: { select: { id: true, name_de: true, name_en: true, name_es: true, name_fr: true }}}}}},
+      unlocksSkin: { select: { ...linkProperties, weight: true, type: true, subtype: true, unlocks: true, achievementBits: achievementTableRelation }},
+      unlocksMinis: { select: { ...linkPropertiesWithoutRarity, unlocks: true, achievementBits: achievementTableRelation }},
       unlocksGuildUpgrade: { select: linkPropertiesWithoutRarity },
       recipeOutput: { include: { ingredients: { include: { item: { select: linkProperties }, currency: { select: linkPropertiesWithoutRarity }, guildUpgrade: { select: linkPropertiesWithoutRarity }}}, unlockedByItems: { select: linkProperties }}},
       unlocksRecipe: { include: { ingredients: { include: { item: { select: linkProperties }, currency: { select: linkPropertiesWithoutRarity }, guildUpgrade: { select: linkPropertiesWithoutRarity }}}, unlockedByItems: { select: linkProperties }, outputItem: { select: linkProperties }}},
-      achievementBits: { include: { icon: true, rewardsItem: { select: linkProperties }, rewardsTitle: { select: { id: true, name_de: true, name_en: true, name_es: true, name_fr: true }}}},
-      achievementRewards: { include: { icon: true, rewardsItem: { select: linkProperties }, rewardsTitle: { select: { id: true, name_de: true, name_en: true, name_es: true, name_fr: true }}}},
+      achievementBits: achievementTableRelation,
+      achievementRewards: achievementTableRelation,
       contains: { include: { contentItem: { select: { ...linkProperties, vendorValue: true, level: true, type: true, subtype: true }}}},
       containsCurrency: { include: { currency: { select: linkPropertiesWithoutRarity }}},
       wizardsVaultListings: { where: { removedFromApi: false }},

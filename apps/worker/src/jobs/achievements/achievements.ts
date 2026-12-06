@@ -7,8 +7,10 @@ import { createIcon } from '../helper/createIcon';
 import { toId } from '../helper/toId';
 import { AchievementReward } from '@gw2api/types/data/achievement';
 import { loadLocalizedEntities } from '../helper/load-entities';
+import { achievementRelations } from './relations';
+import { reconcileAchievementTargets } from './link-targets';
 
-const CURRENT_VERSION = 9;
+const CURRENT_VERSION = 10;
 // Migration history
 // 1: added points
 // 2: added mastery
@@ -19,24 +21,34 @@ const CURRENT_VERSION = 9;
 // 7: added flags
 // 8: added mini bits
 // 9: added pointCap and tiers
+// 10: added achievement bit and reward relations
 
 export const AchievementsJob: Job = {
   async run(data: ProcessEntitiesData<number> | Record<string, never>) {
 
     if(isEmptyObject(data)) {
+      await reconcileAchievementTargets(db);
       return createSubJobs(
         'achievements',
         () => fetchApi('/v2/achievements'),
         db.achievement.findMany,
-        CURRENT_VERSION
+        CURRENT_VERSION,
+        { migrateRemovedFromRevisions: true }
       );
     }
 
-    // load all ids of known items, skins and titles
-    const itemIds = (await db.item.findMany({ select: { id: true }})).map(toId);
-    const skinIds = (await db.skin.findMany({ select: { id: true }})).map(toId);
-    const miniIds = (await db.mini.findMany({ select: { id: true }})).map(toId);
-    const titleIds = (await db.title.findMany({ select: { id: true }})).map(toId);
+    const [items, skins, minis, titles] = await Promise.all([
+      db.item.findMany({ select: { id: true }}),
+      db.skin.findMany({ select: { id: true }}),
+      db.mini.findMany({ select: { id: true }}),
+      db.title.findMany({ select: { id: true }}),
+    ]);
+    const known = {
+      items: new Set(items.map(toId)),
+      skins: new Set(skins.map(toId)),
+      minis: new Set(minis.map(toId)),
+      titles: new Set(titles.map(toId)),
+    };
 
     return processLocalizedEntities(
       data,
@@ -80,43 +92,6 @@ export const AchievementsJob: Job = {
           ? { connect: await db.achievementCategory.findMany({ where: { achievements: { some: { id }}}, select: { id: true }}) }
           : undefined;
 
-        // get bit ids
-        const bitsIdsByType = getIdsByType(achievements.en.bits);
-        const bitsItemIds = bitsIdsByType['Item'] ?? [];
-        const bitsSkinIds = bitsIdsByType['Skin'] ?? [];
-        const bitsMiniIds = bitsIdsByType['Minipet'] ?? [];
-
-        // get bit items
-        const bitsItem = version < 3
-          ? { connect: bitsItemIds.filter((id) => itemIds.includes(id)).map((id) => ({ id })) }
-          : undefined;
-
-        // get bit skins
-        const bitsSkin = version < 3
-          ? { connect: bitsSkinIds.filter((id) => skinIds.includes(id)).map((id) => ({ id })) }
-          : undefined;
-
-        // get mini skins
-        const bitsMini = version < 8
-          ? { connect: bitsMiniIds.filter((id) => miniIds.includes(id)).map((id) => ({ id })) }
-          : undefined;
-
-        // get rewards ids
-        const rewardIdsByType = getIdsByType(achievements.en.rewards);
-        const rewardsItemIds = rewardIdsByType['Item'] ?? [];
-        const rewardsTitleIds = rewardIdsByType['Title'] ?? [];
-
-        // get items rewards by this achievement
-        const rewardsItem = version < 3
-          ? { connect: rewardsItemIds.filter((id) => itemIds.includes(id)).map((id) => ({ id })) }
-          : undefined;
-
-        // get titles rewarded by this achievement
-        const rewardsTitle = version < 6
-          ? { connect: rewardsTitleIds.filter((id) => titleIds.includes(id)).map((id) => ({ id })) }
-          : undefined;
-
-
         return {
           name_de: achievements.de.name,
           name_en: achievements.en.name,
@@ -138,42 +113,37 @@ export const AchievementsJob: Job = {
           isCategoryDisplay,
           categoryDisplayFor,
 
-          bitsItemIds,
-          bitsItem,
-
-          bitsSkinIds,
-          bitsSkin,
-
-          bitsMiniIds,
-          bitsMini,
-
-          rewardsItemIds,
-          rewardsItem,
-
-          rewardsTitleIds,
-          rewardsTitle,
+          ...achievementRelations(achievements, known),
         };
       },
       db.achievement.findMany,
-      (tx, data) => tx.achievement.create(data),
-      (tx, data) => tx.achievement.update(data),
+      (tx, { data }) => {
+        const { bits, rewards, ...achievement } = data;
+        return tx.achievement.create({
+          data: {
+            ...achievement,
+            bits: bits.length > 0 ? { createMany: { data: bits }} : undefined,
+            rewards: rewards.length > 0 ? { createMany: { data: rewards }} : undefined,
+          },
+        });
+      },
+      async (tx, { where, data }) => {
+        if(!('bits' in data)) {
+          return tx.achievement.update({ where, data });
+        }
+
+        const { bits, rewards, ...achievement } = data;
+        await tx.achievementBit.deleteMany({ where: { achievementId: where.id }});
+        await tx.achievementReward.deleteMany({ where: { achievementId: where.id }});
+        if(bits.length > 0) {
+          await tx.achievementBit.createMany({ data: bits.map((bit) => ({ ...bit, achievementId: where.id })) });
+        }
+        if(rewards.length > 0) {
+          await tx.achievementReward.createMany({ data: rewards.map((reward) => ({ ...reward, achievementId: where.id })) });
+        }
+        return tx.achievement.update({ where, data: achievement });
+      },
       CURRENT_VERSION
     );
   }
 };
-
-function getIdsByType<T extends string>(elements?: { id?: number, type: T }[]): Partial<Record<T, number[]>> {
-  if(!elements) {
-    return {};
-  }
-
-  const map: Partial<Record<T, number[]>> = {};
-
-  for(const element of elements) {
-    if(element.id) {
-      map[element.type] = [...(map[element.type] ?? []), element.id];
-    }
-  }
-
-  return map;
-}

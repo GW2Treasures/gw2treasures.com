@@ -5,7 +5,6 @@ import rarityClasses from '@/components/Layout/RarityColor.module.css';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { notFound } from 'next/navigation';
 import { SkinInfobox } from '@/components/Skin/SkinInfobox';
-import { linkProperties } from '@/lib/linkProperties';
 import { TableOfContentAnchor } from '@gw2treasures/ui/components/TableOfContent/TableOfContent';
 import { ExternalLink } from '@gw2treasures/ui/components/Link/ExternalLink';
 import { localizedName } from '@/lib/localizedName';
@@ -19,6 +18,7 @@ import { Wardrobe } from './wardrobe';
 import { SkinTable } from '@/components/Skin/SkinTable';
 import { SkinTooltip } from '@/components/Skin/SkinTooltip';
 import { AchievementTable } from '@/components/Achievement/AchievementTable';
+import { achievementTableRelation, uniqueAchievements } from '@/components/Achievement/AchievementTable.data';
 import { createMetadata } from '@/lib/metadata';
 import { getLanguage } from '@/lib/translate';
 import type { Skin } from '@gw2api/types/data/skin';
@@ -29,7 +29,7 @@ const getSkin = cache(async (id: number, language: Language) => {
       where: { id },
       include: {
         icon: true,
-        achievementBits: { include: { icon: true, rewardsItem: { select: linkProperties }, rewardsTitle: { select: { id: true, name_de: true, name_en: true, name_es: true, name_fr: true }}}},
+        achievementBits: achievementTableRelation,
         set: { include: { skins: { where: { id: { not: id }}, include: { icon: true }}}}
       }
     }),
@@ -64,6 +64,7 @@ async function SkinPage ({ params }: SkinPageProps) {
   await pageView('skin', skinId);
 
   const data: Skin = JSON.parse(revision.data);
+  const achievements = uniqueAchievements(skin.achievementBits);
 
   return (
     <DetailLayout
@@ -78,8 +79,8 @@ async function SkinPage ({ params }: SkinPageProps) {
 
       <Wardrobe skinId={skin.id}/>
 
-      {skin.achievementBits.length > 0 && (
-        <AchievementTable language={language} achievements={skin.achievementBits}>
+      {achievements.length > 0 && (
+        <AchievementTable language={language} achievements={achievements}>
           {(table, columnSelect) => (
             <>
               <Headline id="achievements" actions={columnSelect}>Achievements</Headline>

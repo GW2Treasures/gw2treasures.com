@@ -1,5 +1,6 @@
 import { AccountAchievementProgressHeader, AccountAchievementProgressRow } from '@/components/Achievement/AccountAchievementProgress';
 import { AchievementTable } from '@/components/Achievement/AchievementTable';
+import { achievementTableInclude } from '@/components/Achievement/AchievementTable.data';
 import { Gw2Accounts } from '@/components/Gw2Api/Gw2Accounts';
 import { Gw2AccountBodyCells } from '@/components/Gw2Api/Gw2AccountTableCells';
 import { Trans } from '@/components/I18n/Trans';
@@ -89,11 +90,7 @@ const getData = cache(async () => {
   const [achievements, fractallineDust] = await Promise.all([
     db.achievement.findMany({
       where: { achievementCategoryId: { in: [461, 462] }},
-      include: {
-        icon: true,
-        rewardsItem: { select: linkProperties },
-        rewardsTitle: true,
-      }
+      include: achievementTableInclude,
     }),
     db.item.findUnique({
       where: { id: FRACTALLINE_DUST_ITEM_ID },

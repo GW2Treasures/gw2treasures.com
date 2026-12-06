@@ -29,6 +29,7 @@ import { UnknownItem } from '@/components/Item/UnknownItem';
 import { getTranslate } from '@/lib/translate';
 import type { AchievementFlags } from '@gw2api/types/data/achievement';
 import { AchievementTable } from '@/components/Achievement/AchievementTable';
+import { achievementTableInclude } from '@/components/Achievement/AchievementTable.data';
 import type { ReactNode } from 'react';
 import { Mastery, MasteryColors } from '@/components/Achievement/Mastery';
 import Link from 'next/link';
@@ -68,11 +69,6 @@ const getAchievement = cache(async (id: number, language: Language, revisionId?:
         },
         prerequisiteFor: { select: linkPropertiesWithoutRarity },
         prerequisites: { select: linkPropertiesWithoutRarity },
-        bitsItem: { select: linkProperties },
-        bitsSkin: { select: linkProperties },
-        bitsMini: { select: linkPropertiesWithoutRarity },
-        rewardsItem: { select: linkProperties },
-        rewardsTitle: { select: { id: true, name_de: true, name_en: true, name_es: true, name_fr: true }},
         history: {
           include: { revision: { select: { id: true, buildId: true, hash: true, type: true, createdAt: true, description: true, language: true }}},
           where: { revision: { language }},
@@ -87,27 +83,39 @@ const getAchievement = cache(async (id: number, language: Language, revisionId?:
     notFound();
   }
 
-  const categoryAchievements = revision.data.flags.includes('CategoryDisplay')
-    ? await db.achievement.findMany({
-        where: {
-          achievementCategoryId: achievement.achievementCategoryId,
-          id: { not: achievement.id },
-          historic: false,
-          NOT: { flags: { hasSome: notPartOfCategoryDisplayFlags }}
-        },
-        include: {
-          icon: true,
-          rewardsItem: { select: linkProperties },
-          rewardsTitle: { select: { id: true, name_de: true, name_en: true, name_es: true, name_fr: true }}
-        }
-      })
-    : [];
+  const bits = revision.data.bits ?? [];
+  const rewards = revision.data.rewards ?? [];
+  const itemIds = [
+    ...bits.flatMap((bit) => bit.type === 'Item' ? [bit.id] : []),
+    ...rewards.flatMap((reward) => reward.type === 'Item' ? [reward.id] : []),
+  ];
+  const skinIds = bits.flatMap((bit) => bit.type === 'Skin' ? [bit.id] : []);
+  const miniIds = bits.flatMap((bit) => bit.type === 'Minipet' ? [bit.id] : []);
+  const titleIds = rewards.flatMap((reward) => reward.type === 'Title' ? [reward.id] : []);
 
-  return { achievement, revision, categoryAchievements };
+  const [categoryAchievements, items, skins, minis, titles] = await Promise.all([
+    revision.data.flags.includes('CategoryDisplay')
+      ? db.achievement.findMany({
+          where: {
+            achievementCategoryId: achievement.achievementCategoryId,
+            id: { not: achievement.id },
+            historic: false,
+            NOT: { flags: { hasSome: notPartOfCategoryDisplayFlags }}
+          },
+          include: achievementTableInclude,
+        })
+      : Promise.resolve([]),
+    db.item.findMany({ where: { id: { in: itemIds }}, select: linkProperties }),
+    db.skin.findMany({ where: { id: { in: skinIds }}, select: linkProperties }),
+    db.mini.findMany({ where: { id: { in: miniIds }}, select: linkPropertiesWithoutRarity }),
+    db.title.findMany({ where: { id: { in: titleIds }}, select: { id: true, name_de: true, name_en: true, name_es: true, name_fr: true }}),
+  ]);
+
+  return { achievement, revision, categoryAchievements, items, skins, minis, titles };
 }, ['achievement'], { revalidate: 60 });
 
 export async function AchievementPageComponent({ language, achievementId, revisionId, snapshots }: AchievementPageComponentProps) {
-  const { achievement, revision: { revision, data }, categoryAchievements } = await getAchievement(achievementId, language, revisionId);
+  const { achievement, revision: { revision, data }, categoryAchievements, items, skins, minis, titles } = await getAchievement(achievementId, language, revisionId);
   await pageView('achievement', achievementId);
 
   // 404 if item doesn't exist
@@ -215,15 +223,15 @@ export async function AchievementPageComponent({ language, achievementId, revisi
                     {(bit, index) => {
                       switch(bit.type) {
                         case 'Item': {
-                          const item = achievement.bitsItem.find(({ id }) => id === bit.id);
+                          const item = items.find(({ id }) => id === bit.id);
                           return item ? (<ItemLink item={item}/>) : <UnknownItem id={bit.id}/>;
                         }
                         case 'Skin': {
-                          const skin = achievement.bitsSkin.find(({ id }) => id === bit.id);
+                          const skin = skins.find(({ id }) => id === bit.id);
                           return skin ? (<SkinLink skin={skin}/>) : `Unknown skin ${bit.id}`;
                         }
                         case 'Minipet': {
-                          const mini = achievement.bitsMini.find(({ id }) => id === bit.id);
+                          const mini = minis.find(({ id }) => id === bit.id);
                           return mini ? (<MiniLink mini={mini}/>) : `Unknown minipet ${bit.id}`;
                         }
                         case 'Text':
@@ -262,13 +270,14 @@ export async function AchievementPageComponent({ language, achievementId, revisi
         <>
           <Headline id="rewards">Rewards</Headline>
           <ItemList>
-            {data.rewards.map((reward) => {
+            {data.rewards.map((reward, index) => {
+              const key = `${reward.type}-${index}`;
               switch(reward.type) {
                 case 'Coins':
-                  return (<li key="coins"><FlexRow><span className={styles.listIcon}><Icon icon="coins"/></span> <Coins value={reward.count!}/></FlexRow></li>);
+                  return (<li key={key}><FlexRow><span className={styles.listIcon}><Icon icon="coins"/></span> <Coins value={reward.count!}/></FlexRow></li>);
                 case 'Mastery':
                   return (
-                    <li key={reward.id}>
+                    <li key={key}>
                       <FlexRow>
                         <span className={styles.listIcon} style={reward.region ? { '--icon-color': MasteryColors[reward.region], 'backgroundColor': `${MasteryColors[reward.region]}22` } : undefined}><Icon icon="mastery"/></span>
                         <Mastery mastery={reward.region}/>
@@ -276,9 +285,9 @@ export async function AchievementPageComponent({ language, achievementId, revisi
                     </li>
                   );
                 case 'Title': {
-                  const title = achievement.rewardsTitle.find(({ id }) => id === reward.id);
+                  const title = titles.find(({ id }) => id === reward.id);
                   return (
-                    <li key={reward.id}>
+                    <li key={key}>
                       <FlexRow>
                         <span className={styles.listIcon}>
                           <Icon icon="title"/>
@@ -289,9 +298,9 @@ export async function AchievementPageComponent({ language, achievementId, revisi
                   );
                 }
                 case 'Item': {
-                  const item = achievement.rewardsItem.find(({ id }) => id === reward.id);
+                  const item = items.find(({ id }) => id === reward.id);
                   return (
-                    <li key={reward.id}>
+                    <li key={key}>
                       {item ? (<ItemLink item={item}/>) : <UnknownItem id={reward.id}/>}
                       {reward.count && reward.count > 1 && (<span>&times;{reward.count}</span>)}
                     </li>

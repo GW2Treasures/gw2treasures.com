@@ -96,7 +96,7 @@ export function useSearchApiResults(searchValue: string, translations: Translati
       <>
         {(achievement.achievementCategory ? localizedName(achievement.achievementCategory, language) : 'Achievement')}
         {achievement.mastery && (<> ▪ <Icon icon="mastery"/> {achievement.mastery}</>)}
-        {achievement.rewardsTitle.map((title) => (<Fragment key={title.id}> ▪ <Icon icon="title"/> {stripGw2Markup(localizedName(title, language))}</Fragment>))}
+        {achievement.rewards.map(({ index, title }) => title && (<Fragment key={index}> ▪ <Icon icon="title"/> {stripGw2Markup(localizedName(title, language))}</Fragment>))}
         {achievement.points > 0 && (<> ▪ <AchievementPoints points={achievement.points}/></>)}
       </>
     ),

@@ -8,7 +8,7 @@ import { Tip } from '@gw2treasures/ui/components/Tip/Tip';
 import { notFound } from 'next/navigation';
 import { Icon } from '@gw2treasures/ui';
 import { RemovedFromApiNotice } from '@/components/Notice/RemovedFromApiNotice';
-import { linkProperties } from '@/lib/linkProperties';
+import { achievementTableInclude } from '@/components/Achievement/AchievementTable.data';
 import { cache } from '@/lib/cache';
 import { AchievementTable } from '@/components/Achievement/AchievementTable';
 import { Breadcrumb, BreadcrumbItem } from '@/components/Breadcrumb/Breadcrumb';
@@ -25,7 +25,7 @@ const getAchievementCategory = cache(async (id: number, language: Language) => {
       where: { id },
       include: {
         icon: true,
-        achievements: { include: { icon: true, rewardsItem: { select: linkProperties }, rewardsTitle: { select: { id: true, name_de: true, name_en: true, name_es: true, name_fr: true }}}},
+        achievements: { include: achievementTableInclude },
         achievementGroup: true,
       }
     }),

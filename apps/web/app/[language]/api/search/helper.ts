@@ -65,9 +65,9 @@ export const searchAchievements = cache(async (terms: string[]) => {
 
   const [achievements, achievementCategories, achievementGroups] = await Promise.all([
     db.achievement.findMany({
-      where: terms.length > 0 ? { OR: [...nameQueries, { rewardsTitle: { some: { OR: nameQueries }}}] } : undefined,
+      where: terms.length > 0 ? { OR: [...nameQueries, { rewards: { some: { title: { is: { OR: nameQueries }}}}}] } : undefined,
       take: 5,
-      include: { icon: true, achievementCategory: true, rewardsTitle: true },
+      include: { icon: true, achievementCategory: true, rewards: { where: { titleId: { not: null }}, select: { index: true, title: true }, orderBy: { index: 'asc' }}},
       orderBy: { views: 'desc' }
     }),
     db.achievementCategory.findMany({

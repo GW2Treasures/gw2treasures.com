@@ -43,6 +43,7 @@ import { LinkButton } from '@gw2treasures/ui/components/Form/Button';
 import { SkinTable } from '@/components/Skin/SkinTable';
 import { ItemInventoryTable } from '@/components/Item/ItemInventoryTable';
 import { AchievementTable } from '@/components/Achievement/AchievementTable';
+import { uniqueAchievements } from '@/components/Achievement/AchievementTable.data';
 import { Description } from '@/components/Layout/Description';
 import { MiniTable } from '@/components/Mini/MiniTable';
 import { HomesteadRefinedMaterial } from './homestead-refined-material';
@@ -78,8 +79,10 @@ export const ItemPageComponent: FC<ItemPageComponentProps> = async ({ language, 
 
   const fixedRevision = revisionId !== undefined;
 
-  const skinAchievementBits = item.unlocksSkin.flatMap((skin) => skin.achievementBits);
-  const miniAchievementBits = item.unlocksMinis.flatMap((mini) => mini.achievementBits);
+  const itemAchievementBits = uniqueAchievements(item.achievementBits);
+  const itemAchievementRewards = uniqueAchievements(item.achievementRewards);
+  const skinAchievementBits = uniqueAchievements(item.unlocksSkin.flatMap((skin) => skin.achievementBits));
+  const miniAchievementBits = uniqueAchievements(item.unlocksMinis.flatMap((mini) => mini.achievementBits));
 
   const showContents = item.type === 'Container' || item._count.contains > 0 || item.containsCurrency.length > 0;
   const canHaveContents = item.type === 'Container' || item.type === 'Consumable';
@@ -180,10 +183,10 @@ export const ItemPageComponent: FC<ItemPageComponentProps> = async ({ language, 
         </ItemTableContext>
       )}
 
-      {(item.achievementBits.length > 0 || item.achievementRewards.length > 0 || skinAchievementBits.length > 0 || miniAchievementBits.length > 0) && (<Headline id="achievements">Achievements</Headline>)}
+      {(itemAchievementBits.length > 0 || itemAchievementRewards.length > 0 || skinAchievementBits.length > 0 || miniAchievementBits.length > 0) && (<Headline id="achievements">Achievements</Headline>)}
 
-      {item.achievementBits.length > 0 && (
-        <AchievementTable language={language} achievements={item.achievementBits}>
+      {itemAchievementBits.length > 0 && (
+        <AchievementTable language={language} achievements={itemAchievementBits}>
           {(table, columnSelect) => (
             <>
               <Description actions={columnSelect}>
@@ -195,8 +198,8 @@ export const ItemPageComponent: FC<ItemPageComponentProps> = async ({ language, 
         </AchievementTable>
       )}
 
-      {item.achievementRewards.length > 0 && (
-        <AchievementTable language={language} achievements={item.achievementRewards} showRewardsItem={false}>
+      {itemAchievementRewards.length > 0 && (
+        <AchievementTable language={language} achievements={itemAchievementRewards}>
           {(table, columnSelect) => (
             <>
               <Description actions={columnSelect}>

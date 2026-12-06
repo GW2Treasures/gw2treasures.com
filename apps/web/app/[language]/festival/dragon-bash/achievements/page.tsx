@@ -4,7 +4,7 @@ import { Trans } from '@/components/I18n/Trans';
 import { Description } from '@/components/Layout/Description';
 import { PageLayout } from '@/components/Layout/PageLayout';
 import { cache } from '@/lib/cache';
-import { linkProperties } from '@/lib/linkProperties';
+import { achievementTableInclude } from '@/components/Achievement/AchievementTable.data';
 import { db } from '@/lib/prisma';
 import type { AchievementFlags } from '@gw2api/types/data/achievement';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
@@ -34,7 +34,7 @@ const loadData = cache(async function loadData() {
           { achievementCategoryId: { in: achievementCategoryIds }}
         ]
       },
-      include: { icon: true, rewardsItem: { select: linkProperties }, rewardsTitle: { select: { id: true, name_de: true, name_en: true, name_es: true, name_fr: true }}},
+      include: achievementTableInclude,
     })
   ]);
 

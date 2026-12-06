@@ -80,7 +80,7 @@ const loadAchievements = cache(async () => {
       ...linkPropertiesWithoutRarity,
       flags: true,
       prerequisitesIds: true,
-      bitsItem: { select: linkProperties },
+      bits: { where: { type: 'Item' }, select: { index: true, rawId: true, item: { select: linkProperties }}},
       current_en: { select: { data: true }},
     },
     orderBy: { id: 'asc' },
@@ -99,7 +99,7 @@ function achievementsToRelics(achievements: Awaited<ReturnType<typeof loadAchiev
       }
 
       const set = knownAchievements[achievement.id];
-      const item = achievement.bitsItem.find(({ id }) => id === bit.id);
+      const item = achievement.bits.find(({ index, rawId }) => index === bitId && rawId === bit.id)?.item;
 
       return item
         ? { bitId, item, achievement, set }

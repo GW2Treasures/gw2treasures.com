@@ -1,14 +1,12 @@
-import type { Achievement, Item, Language, Title } from '@gw2treasures/database';
+import type { Achievement, Language } from '@gw2treasures/database';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { createDataTable } from '@gw2treasures/ui/components/Table/DataTable';
 import type { FC, ReactNode } from 'react';
 import { ColumnSelect } from '../Table/ColumnSelect';
 import { AchievementLink } from './AchievementLink';
 import { AccountAchievementProgressHeader, AccountAchievementProgressRow } from './AccountAchievementProgress';
-import { ItemList } from '../ItemList/ItemList';
-import { ItemLink } from '../Item/ItemLink';
 import type { With, WithIcon } from '@/lib/with';
-import { compareLocalizedName, localizedName, type LocalizedEntity } from '@/lib/localizedName';
+import { compareLocalizedName } from '@/lib/localizedName';
 import { Icon } from '@gw2treasures/ui';
 import { FormatNumber } from '../Format/FormatNumber';
 import { Tip } from '@gw2treasures/ui/components/Tip/Tip';
@@ -20,13 +18,13 @@ import { Mastery } from './Mastery';
 import { AchievementProgressToggle } from './AchievementProgressTypeContext';
 import { AchievementPoints } from './AchievementPoints';
 import { UserGate } from '../User/gate';
-import { Gw2Markup } from '../Format/Gw2Markup';
+import type { AchievementTableReward } from './AchievementTable.data';
+import { AchievementRewardItems, AchievementRewardTitles } from './AchievementRewards';
 
 export interface AchievementTableProps {
   language: Language,
   achievements: With<WithIcon<Achievement>, {
-    rewardsItem: WithIcon<Pick<Item, 'id' | 'rarity' | keyof LocalizedEntity>>[],
-    rewardsTitle: WithIcon<Pick<Title, 'id' | keyof LocalizedEntity>>[],
+    rewards: AchievementTableReward[],
   }>[],
   headline?: ReactNode,
   headlineId?: string,
@@ -34,7 +32,6 @@ export interface AchievementTableProps {
 
   showMastery?: boolean,
   showRewardsTitle?: boolean,
-  showRewardsItem?: boolean,
 
   collapsed?: boolean | 'historic',
   children?: (table: ReactNode, columnSelect: ReactNode) => ReactNode,
@@ -53,7 +50,7 @@ function compare(language: Language, a: AchievementTableProps['achievements'][nu
   return compareLocalizedName(language)(a, b);
 }
 
-export const AchievementTable: FC<AchievementTableProps> = ({ language, achievements, headline, headlineId, sort = true, showMastery, showRewardsTitle, showRewardsItem, collapsed, children }) => {
+export const AchievementTable: FC<AchievementTableProps> = ({ language, achievements, headline, headlineId, sort = true, showMastery, showRewardsTitle, collapsed, children }) => {
   // sort achievements first by "moveToTop", then alphabetically
   const sortedAchievements = sort
     ? achievements.toSorted((a, b) => compare(language, a, b))
@@ -63,8 +60,8 @@ export const AchievementTable: FC<AchievementTableProps> = ({ language, achievem
 
   const anyHasFlags = sortedAchievements.some(({ flags }) => flags.some((flag) => displayedFlags.includes(flag)));
   const anyHasMastery = sortedAchievements.some(({ mastery }) => mastery);
-  const anyHasTitle = sortedAchievements.some(({ rewardsTitle }) => rewardsTitle.length > 0);
-  const anyHasItem = sortedAchievements.some(({ rewardsItem }) => rewardsItem.length > 0);
+  const anyHasTitle = sortedAchievements.some(({ rewards }) => rewards.some(({ title }) => title !== null));
+  const anyHasItem = sortedAchievements.some(({ rewards }) => rewards.some(({ item }) => item !== null));
 
   const Achievements = createDataTable(sortedAchievements, ({ id }) => id);
 
@@ -84,17 +81,11 @@ export const AchievementTable: FC<AchievementTableProps> = ({ language, achievem
       <Achievements.Column id="mastery" title={<MasteryColumnHeader/>} sortBy="mastery" hidden={showMastery === undefined ? !anyHasMastery : !showMastery}>
         {({ mastery }) => mastery && <Mastery mastery={mastery}/>}
       </Achievements.Column>
-      <Achievements.Column id="title" title={<TitleColumnHeader/>} sortBy={({ rewardsTitle }) => rewardsTitle.length} hidden={showRewardsTitle === undefined ? !anyHasTitle : !showRewardsTitle}>
-        {({ rewardsTitle }) => rewardsTitle.map((title) => <Gw2Markup key={title.id} markup={localizedName(title, language)}/>)}
+      <Achievements.Column id="title" title={<TitleColumnHeader/>} sortBy={({ rewards }) => rewards.filter(({ title }) => title !== null).length} hidden={showRewardsTitle === undefined ? !anyHasTitle : !showRewardsTitle}>
+        {({ rewards }) => <AchievementRewardTitles rewards={rewards} language={language}/>}
       </Achievements.Column>
-      <Achievements.Column id="items" title="Items" sortBy={({ rewardsItem }) => rewardsItem.length} hidden={showRewardsItem === undefined ? !anyHasItem : !showRewardsItem}>
-        {({ rewardsItem }) => rewardsItem.length > 0 && (
-          <ItemList singleColumn>
-            {rewardsItem.map((item) => (
-              <li key={item.id}><ItemLink item={item} icon={32}/></li>
-            ))}
-          </ItemList>
-        )}
+      <Achievements.Column id="items" title="Items" sortBy={({ rewards }) => rewards.filter(({ item }) => item !== null).length} hidden={!anyHasItem}>
+        {({ rewards }) => <AchievementRewardItems rewards={rewards}/>}
       </Achievements.Column>
       <Achievements.Column id="unlocks" title="Unlocks" align="right" small hidden sortBy="unlocks">
         {({ unlocks }) => unlocks && <Tip tip="Data provided by gw2efficiency"><FormatNumber value={Math.round(unlocks * 1000) / 10} unit="%"/></Tip>}

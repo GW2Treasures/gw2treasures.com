@@ -325,8 +325,8 @@ importers:
         specifier: 4.0.1-alpha.0
         version: 4.0.1-alpha.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@wooorm/starry-night':
-        specifier: 3.11.0
-        version: 3.11.0
+        specifier: 3.12.0
+        version: 3.12.0
       client-only:
         specifier: 0.0.1
         version: 0.0.1
@@ -2071,8 +2071,8 @@ packages:
   '@vitest/utils@5.1.2':
     resolution: {integrity: sha512-SledZ6XVTrtJlEs3ecDbuFWddjmc4QFCs1biOOaLjZGn6EHRwZuTJxgRN8KjHEb6a79XRIEdH9BtbFFXVelQKQ==}
 
-  '@wooorm/starry-night@3.11.0':
-    resolution: {integrity: sha512-xs0DlS8BYDIoLIYAezO+XRSPPUjeVhAwHWbOno/p16S4Ik63JRfHFjfkHO1wJwQ8r0Cq6leGuWqHKpH7G1BS6g==}
+  '@wooorm/starry-night@3.12.0':
+    resolution: {integrity: sha512-R32ygJ/IsIFo4snzQDVM/TDsd7yxXb12PlDpmIvyoKCmcl6PBLXLS4ko5rgYBE9uMgSHdGb+FYG8xX7zuFJ6FA==}
 
   '@yuku-toolchain/darwin-arm64@0.29.0':
     resolution: {integrity: sha512-/K9IaF2LUmB2czLZcWuq6qKnADbKddhHb5Bsxh2JUExPO+E7lAdRDoN4TwBUuwHMfgashiQcn9eH2DXWCZzRHw==}
@@ -5629,7 +5629,7 @@ snapshots:
       convert-source-map: 2.0.0
       tinyrainbow: 3.2.0
 
-  '@wooorm/starry-night@3.11.0':
+  '@wooorm/starry-night@3.12.0':
     dependencies:
       '@types/hast': 3.0.5
       import-meta-resolve: 4.2.0

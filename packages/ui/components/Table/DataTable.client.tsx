@@ -7,6 +7,7 @@ import { MenuList } from '../Layout/MenuList';
 import { Separator } from '../Layout/Separator';
 import { DataTableGlobalContext, type AvailableColumn } from './DataTableContext';
 import { Table, type HeaderCellProps } from './Table';
+import styles from './Table.module.css';
 import { useState, type FC, type ReactNode, createContext, useCallback, useContext, useEffect, useMemo, type ThHTMLAttributes, type TdHTMLAttributes, use, useDeferredValue, startTransition } from 'react';
 import { TableCollapse } from './TableCollapse';
 import type { DataTableRowFilterComponent } from './DataTable';
@@ -295,10 +296,11 @@ export interface DataTableClientCellProps {
   children: ReactNode,
   columnId: string,
   align: ThHTMLAttributes<HTMLTableCellElement>['align'],
+  nowrap?: boolean,
   colSpan?: boolean,
 }
 
-export const DataTableClientCell: FC<DataTableClientCellProps> = ({ children, columnId, align, colSpan }) => {
+export const DataTableClientCell: FC<DataTableClientCellProps> = ({ children, columnId, align, nowrap, colSpan }) => {
   const { state: { visibleColumns }} = useContext(DataTableContext);
   const isVisible = visibleColumns.includes(columnId);
 
@@ -309,7 +311,7 @@ export const DataTableClientCell: FC<DataTableClientCellProps> = ({ children, co
   }
 
   // use hidden attribute for hidden columns, as this keeps the column in the DOM and is faster to toggle for large tables
-  return <td hidden={!isVisible} align={align}>{children}</td>;
+  return <td hidden={!isVisible} align={align} className={nowrap ? styles.nowrap : undefined}>{children}</td>;
 };
 
 

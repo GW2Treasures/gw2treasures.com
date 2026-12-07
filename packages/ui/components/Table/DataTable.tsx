@@ -32,6 +32,8 @@ export interface DataTableColumnProps<T> extends Pick<HeaderCellProps, 'align' |
   fixed?: boolean,
   colSpan?: number,
   width?: number | string,
+  /** Prevent the content of the cells in this column from wrapping. */
+  nowrap?: boolean,
 }
 
 export interface DataTableDynamicColumnsProps<T> {
@@ -133,7 +135,7 @@ export function createDataTable<T>(rows: T[], getRowKey: (row: T, index: number)
                   return (
                     <DataTableClientRow key={getRowKey(row, index)} index={index} rowFilter={rowFilter}>
                       {columns.map((column) => isStaticColumn(column) ? (
-                        <DataTableClientCell key={column.props.id} columnId={column.props.id} align={column.props.align} colSpan={!!column.props.colSpan}>
+                        <DataTableClientCell key={column.props.id} columnId={column.props.id} align={column.props.align} nowrap={column.props.nowrap} colSpan={!!column.props.colSpan}>
                           {column.props.children(row, index)}
                         </DataTableClientCell>
                       ) : (

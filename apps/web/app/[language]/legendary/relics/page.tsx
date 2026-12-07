@@ -12,8 +12,8 @@ import { createMetadata } from '@/lib/metadata';
 import { pageView } from '@/lib/pageView';
 import { db } from '@/lib/prisma';
 import { getLanguage, getTranslate } from '@/lib/translate';
+import type { Language } from '@gw2treasures/database';
 import { ChatlinkType, encodeChatlink } from '@gw2/chatlink';
-import type { Achievement } from '@gw2api/types/data/achievement';
 import { isDefined } from '@gw2treasures/helper/is';
 import { Icon } from '@gw2treasures/ui';
 import { DropDown } from '@gw2treasures/ui/components/DropDown/DropDown';
@@ -80,8 +80,7 @@ const loadAchievements = cache(async () => {
       ...linkPropertiesWithoutRarity,
       flags: true,
       prerequisitesIds: true,
-      bits: { where: { type: 'Item' }, select: { index: true, rawId: true, item: { select: linkProperties }}},
-      current_en: { select: { data: true }},
+      bits: { where: { type: 'Item' }, orderBy: { index: 'asc' }, select: { index: true, text_de: true, text_en: true, text_es: true, text_fr: true, item: { select: linkProperties }}},
     },
     orderBy: { id: 'asc' },
   });
@@ -89,22 +88,14 @@ const loadAchievements = cache(async () => {
   return achievements;
 }, ['legendary-relics'], { revalidate: 60 * 60 });
 
-function achievementsToRelics(achievements: Awaited<ReturnType<typeof loadAchievements>>) {
+function achievementsToRelics(achievements: Awaited<ReturnType<typeof loadAchievements>>, language: Language) {
   return achievements.flatMap((achievement) => {
-    const data = JSON.parse(achievement.current_en.data) as Achievement;
+    const set = knownAchievements[achievement.id];
 
-    return data.bits?.map((bit, bitId) => {
-      if(bit.type !== 'Item') {
-        return undefined;
-      }
-
-      const set = knownAchievements[achievement.id];
-      const item = achievement.bits.find(({ index, rawId }) => index === bitId && rawId === bit.id)?.item;
-
-      return item
-        ? { bitId, item, achievement, set }
-        : undefined;
-    });
+    return achievement.bits.map(({ index, item, ...bit }) => item
+      ? { bitId: index, item, achievement, set, hint: bit[`text_${language}`] }
+      : undefined
+    );
   }).filter(isDefined);
 }
 
@@ -118,7 +109,7 @@ export default async function LegendaryRelicsPage() {
 
   const Items = createItemTable(items);
 
-  const relics = achievementsToRelics(achievements);
+  const relics = achievementsToRelics(achievements, language);
   const Relics = createDataTable(relics, ({ item }) => item.id);
 
   const relicSetFilter: TableFilterDefinition[] = achievements.toSorted((a, b) => (knownAchievements[a.id]?.order ?? 0) - (knownAchievements[b.id]?.order ?? 0)).map((achievement) => ({
@@ -146,8 +137,11 @@ export default async function LegendaryRelicsPage() {
           <Relics.Column id="relic" title={<Trans id="legendary-armory.relic"/>} fixed>
             {({ item }) => <ItemLink item={item}/>}
           </Relics.Column>
-          <Relics.Column id="set" title={<Trans id="legendary-armory.set"/>} sortBy={({ set, achievement }) => set?.order ?? achievement.id}>
+          <Relics.Column id="set" title={<Trans id="legendary-armory.set"/>} nowrap sortBy={({ set, achievement }) => set?.order ?? achievement.id}>
             {({ achievement }) => <AchievementLink achievement={achievement}>{normalizeSetName(localizedName(achievement, language))}</AchievementLink>}
+          </Relics.Column>
+          <Relics.Column id="hint" title={<Trans id="achievement.hint"/>} sortBy="hint">
+            {({ hint }) => hint && <span style={{ color: 'var(--color-text-muted)' }}>{hint}</span>}
           </Relics.Column>
           <Relics.DynamicColumns id="account-unlock" title="Account Unlocks" headers={<Gw2AccountHeaderCells small requiredScopes={requiredScopes}/>}>
             {({ achievement, bitId, set }) => <Gw2AccountBodyCells requiredScopes={requiredScopes}><RelicUnlockCell achievement={achievement} bitId={bitId} set={set}/></Gw2AccountBodyCells>}

@@ -241,7 +241,7 @@ export async function AchievementPageComponent({ language, achievementId, revisi
                       }
                     }}
                   </Bits.Column>
-                  <Bits.Column id="text" title="Hint" hidden={!anyObjectiveHasHint}>{({ type, text }) => type !== 'Text' && <span style={{ color: 'var(--color-text-muted)' }}>{text}</span>}</Bits.Column>
+                  <Bits.Column id="text" title={<Trans id="achievement.hint"/>} hidden={!anyObjectiveHasHint}>{({ type, text }) => type !== 'Text' && <span style={{ color: 'var(--color-text-muted)' }}>{text}</span>}</Bits.Column>
                   {!fixedRevision && (
                     <Bits.DynamicColumns id="progress" title="Account Progress" headers={<AccountAchievementProgressHeader/>}>
                       {(_, index) => <AccountAchievementProgressRow achievement={achievement} bitId={index}/>}

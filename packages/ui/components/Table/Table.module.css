@@ -170,3 +170,7 @@
 .small {
   width: 1px;
 }
+
+.nowrap {
+  white-space: nowrap;
+}

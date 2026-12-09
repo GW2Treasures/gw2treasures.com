@@ -45,6 +45,7 @@ const miniIds = [
   916, // Mini Plush Cuckoo
   957, // Mini Plush Fox
   998, // Mini Plush Tiger
+  1049, // Mini Longhaired White Cat
 ];
 
 const loadData = cache(async function loadData() {

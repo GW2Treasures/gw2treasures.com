@@ -62,6 +62,12 @@ const skinIds = [
   13673, // Winter Snow Goggles (light)
   13670, // Winter Snow Goggles (medium)
   13669, // Winter Snow Goggles (heavy)
+
+  // 2026
+  14384, // Plush Toxx Backpack
+  14325, // Snow Plains Coat (light)
+  14443, // Snow Plains Coat (medium)
+  14374, // Snow Plains Coat (heavy)
 ];
 
 const skinSetNames = [
@@ -75,6 +81,7 @@ const skinSetNames = [
   'Snowdrift weapons',
   'Plush weapons',
   'Sugardrift weapons',
+  'Starry Solstice weapons',
 ];
 
 const loadData = cache(async function loadData() {

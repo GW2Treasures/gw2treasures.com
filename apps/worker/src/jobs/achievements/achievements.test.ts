@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => {
     skin: { findMany: vi.fn() },
     mini: { findMany: vi.fn() },
     title: { findMany: vi.fn() },
-    achievement: { findMany: vi.fn(), create: vi.fn(), update: vi.fn() },
+    achievement: { findMany: vi.fn(), create: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
     achievementCategory: { findMany: vi.fn() },
     achievementBit: { deleteMany: vi.fn(), createMany: vi.fn() },
     achievementReward: { deleteMany: vi.fn(), createMany: vi.fn() },
@@ -227,6 +227,8 @@ describe('achievement job', () => {
     mocks.db.job.count.mockResolvedValue(0);
     mocks.fetch.mockResolvedValue([1, 4]);
     mocks.db.achievement.findMany
+      // Hall of Monuments achievements
+      .mockResolvedValueOnce([])
       .mockResolvedValueOnce([{ id: 1 }, { id: 2 }, { id: 3 }])
       .mockResolvedValueOnce([{ id: 1 }, { id: 2 }, { id: 5 }]);
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { use, type FC } from 'react';
+import { use, type FC, type ReactNode } from 'react';
 import { createContextState } from '@/lib/context';
 import { Radiobutton } from '@gw2treasures/ui/components/Form/Radiobutton';
 
@@ -21,16 +21,21 @@ export {
 };
 
 
-export const AchievementProgressToggle: FC = () => {
+export interface AchievementProgressToggleProps {
+  objectives: ReactNode,
+  points: ReactNode,
+}
+
+export const AchievementProgressToggle: FC<AchievementProgressToggleProps> = ({ objectives, points }) => {
   const [type, setType] = use(context);
 
   return (
     <>
       <Radiobutton checked={type === AchievementProgressType.Objectives} onChange={() => setType(AchievementProgressType.Objectives)}>
-        Objective Progress
+        {objectives}
       </Radiobutton>
       <Radiobutton checked={type === AchievementProgressType.Points} onChange={() => setType(AchievementProgressType.Points)}>
-        AP Progress
+        {points}
       </Radiobutton>
     </>
   );

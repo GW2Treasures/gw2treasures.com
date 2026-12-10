@@ -26,7 +26,7 @@ import { ColumnSelect } from '@/components/Table/ColumnSelect';
 import { pageView } from '@/lib/pageView';
 import { cache } from '@/lib/cache';
 import { UnknownItem } from '@/components/Item/UnknownItem';
-import { getTranslate } from '@/lib/translate';
+import { getTranslate, translateMany } from '@/lib/translate';
 import type { AchievementFlags } from '@gw2api/types/data/achievement';
 import { AchievementTable } from '@/components/Achievement/AchievementTable';
 import { achievementTableInclude } from '@/components/Achievement/AchievementTable.data';
@@ -139,6 +139,7 @@ export async function AchievementPageComponent({ language, achievementId, revisi
   const anyObjectiveHasHint = Bits !== undefined && data.bits?.some((bit) => bit.type !== 'Text' && bit.text);
 
   const t = getTranslate(language);
+  const tierTableTranslations = translateMany(['achievement.objectives', 'achievement.tiers.total', 'achievement.tiers.points', 'achievement.tiers.missingPrerequisites', 'achievement.tiers.missingUnlock'], language);
 
   return (
     <DetailLayout
@@ -214,7 +215,7 @@ export async function AchievementPageComponent({ language, achievementId, revisi
                 </FlexRow>
               )}
               >
-                Objectives
+                <Trans id="achievement.objectives"/>
               </Headline>
               {data.requirement && (
                 <Gw2Markup markup={data.requirement.replace(/( |^)\/?( |$)/g, `$1${data.tiers[data.tiers.length - 1].count}$2`)} as="p"/>
@@ -267,9 +268,9 @@ export async function AchievementPageComponent({ language, achievementId, revisi
       )}
 
       <Headline id="tiers" actions={!hasObjectives && <AchievementProgressShareButton achievementId={achievementId}/>}>
-        Tiers
+        <Trans id="achievement.tiers"/>
       </Headline>
-      <TierTable achievement={data} showAccounts={!fixedRevision} snapshots={snapshots}/>
+      <TierTable achievement={data} showAccounts={!fixedRevision} snapshots={snapshots} translations={tierTableTranslations}/>
 
       {data.rewards && (
         <>

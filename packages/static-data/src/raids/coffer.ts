@@ -37,5 +37,6 @@ export const raidBossCoffers: Partial<Record<RaidWingEncounterId | RaidEncounter
   decima: 104410,
   ura: 104439,
   guardians_glade: 106994,
-  nexus_of_eternity: 110231
+  nexus_of_eternity: 110231,
+  olc: 106951,
 };

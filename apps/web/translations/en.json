@@ -4,6 +4,8 @@
   "items.new": "New items",
   "achievements.new": "New achievements",
   "achievement.hint": "Hint",
+  "achievement.hall-of-monuments": "Hall of Monuments",
+  "achievement.hall-of-monuments.description": "Completing this achievement is required for the following achievements in the Hall of Monuments.",
   "attribute.Power": "Power",
   "attribute.Precision": "Precision",
   "attribute.Toughness": "Toughness",

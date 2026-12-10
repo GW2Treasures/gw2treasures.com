@@ -4,6 +4,8 @@
   "items.new": "Nouveaux objets",
   "achievements.new": "Nouveaux succès",
   "achievement.hint": "Indice",
+  "achievement.hall-of-monuments": "Panthéon des Hauts Faits",
+  "achievement.hall-of-monuments.description": "Ce succès doit être accompli pour obtenir les succès suivants du Panthéon des Hauts Faits.",
   "attribute.Power": "Puissance",
   "attribute.Precision": "Précision",
   "attribute.Toughness": "Robustesse",

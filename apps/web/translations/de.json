@@ -4,6 +4,8 @@
   "items.new": "Neue Gegenstände",
   "achievements.new": "Neue Erfolge",
   "achievement.hint": "Hinweis",
+  "achievement.hall-of-monuments": "Halle der Monumente",
+  "achievement.hall-of-monuments.description": "Das Abschließen dieses Erfolgs wird für die folgenden Erfolge in der Halle der Monumente benötigt.",
   "attribute.Power": "Kraft",
   "attribute.Precision": "Präzision",
   "attribute.Toughness": "Zähigkeit",

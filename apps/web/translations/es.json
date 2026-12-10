@@ -4,6 +4,8 @@
   "items.new": "Nuevos objetos",
   "achievements.new": "Nuevos logros",
   "achievement.hint": "Pista",
+  "achievement.hall-of-monuments": "Museo de Monumentos",
+  "achievement.hall-of-monuments.description": "Completar este logro es necesario para los siguientes logros del Museo de Monumentos.",
   "attribute.Power": "Poder",
   "attribute.Precision": "Precisión",
   "attribute.Toughness": "Dureza",

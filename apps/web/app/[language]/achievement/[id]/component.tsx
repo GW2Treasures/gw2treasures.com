@@ -69,6 +69,8 @@ const getAchievement = cache(async (id: number, language: Language, revisionId?:
         },
         prerequisiteFor: { select: linkPropertiesWithoutRarity },
         prerequisites: { select: linkPropertiesWithoutRarity },
+        hallOfMonumentsTarget: { include: achievementTableInclude },
+        hallOfMonumentsFor: { include: achievementTableInclude },
         history: {
           include: { revision: { select: { id: true, buildId: true, hash: true, type: true, createdAt: true, description: true, language: true }}},
           where: { revision: { language }},
@@ -127,10 +129,13 @@ export async function AchievementPageComponent({ language, achievementId, revisi
 
   const hasCategoryAchievements = data.flags.includes('CategoryDisplay') && data.type !== 'ItemSet' && categoryAchievements.length > 0;
   const Bits = data.bits && data.bits.length > 0 && !hasCategoryAchievements ? createDataTable(data.bits, (_, index) => index) : undefined;
-  const OptionalCategoryAchievementTable = hasCategoryAchievements ? AchievementTable : ({ children }: { children: (t: ReactNode, c: ReactNode) => ReactNode }) => children(null, null);
+  // the achievements shown as objectives are either the other achievements in the category (for category displays)
+  // or the achievement a Hall of Monuments achievement tracks
+  const objectiveAchievements = hasCategoryAchievements ? categoryAchievements : achievement.hallOfMonumentsTarget ? [achievement.hallOfMonumentsTarget] : [];
+  const OptionalCategoryAchievementTable = objectiveAchievements.length > 0 ? AchievementTable : ({ children }: { children: (t: ReactNode, c: ReactNode) => ReactNode }) => children(null, null);
   // const CategoryAchievements = hasCategoryAchievements ? createDataTable(categoryAchievements, (achievement) => achievement.id) : undefined;
 
-  const hasObjectives = !!(data.requirement || (data.bits && data.bits.length > 0) || categoryAchievements.length > 0);
+  const hasObjectives = !!(data.requirement || (data.bits && data.bits.length > 0) || categoryAchievements.length > 0 || objectiveAchievements.length > 0);
   const anyObjectiveHasHint = Bits !== undefined && data.bits?.some((bit) => bit.type !== 'Text' && bit.text);
 
   const t = getTranslate(language);
@@ -198,7 +203,7 @@ export async function AchievementPageComponent({ language, achievementId, revisi
 
       {hasObjectives && (
         // eslint-disable-next-line react-hooks/static-components
-        <OptionalCategoryAchievementTable achievements={categoryAchievements} language={language}>
+        <OptionalCategoryAchievementTable achievements={objectiveAchievements} language={language}>
           {(categoryAchievementTable, columnSelect) => (
             <>
               <Headline id="objectives" actions={(
@@ -310,6 +315,18 @@ export async function AchievementPageComponent({ language, achievementId, revisi
             })}
           </ItemList>
         </>
+      )}
+
+      {achievement.hallOfMonumentsFor.length > 0 && (
+        <AchievementTable achievements={achievement.hallOfMonumentsFor} language={language}>
+          {(table, actions) => (
+            <>
+              <Headline id="hall-of-monuments" actions={actions}><Trans id="achievement.hall-of-monuments"/></Headline>
+              <p><Trans id="achievement.hall-of-monuments.description"/></p>
+              {table}
+            </>
+          )}
+        </AchievementTable>
       )}
 
       {achievement.prerequisiteFor.length > 0 && (

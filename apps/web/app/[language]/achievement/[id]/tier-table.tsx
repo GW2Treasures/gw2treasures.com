@@ -17,16 +17,27 @@ import { Gw2AccountName } from '@/components/Gw2Api/Gw2AccountName';
 import type { Achievement } from '@gw2api/types/data/achievement';
 import type { AchievementProgressSnapshot } from '@/components/Achievement/share/types';
 import { Gw2ApiErrorBadge } from '@/components/Gw2Api/api-error-badge';
+import type { TranslationSubset } from '@/lib/translate';
+
+export type TierTableTranslationId =
+  | 'achievement.objectives'
+  | 'achievement.tiers.total'
+  | 'achievement.tiers.points'
+  | 'achievement.tiers.missingPrerequisites'
+  | 'achievement.tiers.missingUnlock';
 
 export interface TierTableProps {
   achievement: Achievement,
   showAccounts?: boolean,
   snapshots?: AchievementProgressSnapshot[],
+  translations: TranslationSubset<TierTableTranslationId>,
 }
+
+type TierTableRowsProps = Pick<TierTableProps, 'achievement' | 'translations'>;
 
 const requiredScopes = [Scope.GW2_Progression];
 
-export const TierTable: FC<TierTableProps> = ({ achievement, showAccounts = true, snapshots }) => {
+export const TierTable: FC<TierTableProps> = ({ achievement, showAccounts = true, snapshots, translations }) => {
   const { tiers, flags } = achievement;
 
   const isRepeatable = flags.includes('Repeatable');
@@ -37,42 +48,41 @@ export const TierTable: FC<TierTableProps> = ({ achievement, showAccounts = true
     <Table width="auto">
       <thead>
         <tr>
-          <th>Objectives</th>
+          <th>{translations['achievement.objectives']}</th>
           {tiers.map((tier) => (
             <th key={tier.count}><FormatNumber value={tier.count}/></th>
           ))}
-          <th align="right" className={styles.totalColumn}><b>Total</b></th>
+          <th align="right" className={styles.totalColumn}><b>{translations['achievement.tiers.total']}</b></th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <th><b>Achievement Points</b></th>
+          <th><b>{translations['achievement.tiers.points']}</b></th>
           {tiers.map((tier) => (
             <td key={tier.count}><AchievementPoints points={tier.points}/></td>
           ))}
           <td align="right" className={styles.totalColumn}><b><AchievementPoints points={pointCap}/></b></td>
         </tr>
-        {showAccounts && (<TierTableAccountRows achievement={achievement}/>)}
-        {showAccounts && snapshots && snapshots.map((snapshot) => (<TierTableSnapshotRow key={snapshot[0]} achievement={achievement} snapshot={snapshot}/>))}
+        {showAccounts && (<TierTableAccountRows achievement={achievement} translations={translations}/>)}
+        {showAccounts && snapshots && snapshots.map((snapshot) => (<TierTableSnapshotRow key={snapshot[0]} achievement={achievement} snapshot={snapshot} translations={translations}/>))}
       </tbody>
     </Table>
   );
 };
 
-const TierTableAccountRows: FC<TierTableProps> = ({ achievement }) => {
+const TierTableAccountRows: FC<TierTableRowsProps> = ({ achievement, translations }) => {
   const accounts = useGw2Accounts(requiredScopes);
 
   return !accounts.loading && !accounts.error && accounts.accounts.map((account) => (
-    <TierTableAccountRow key={account.id} achievement={achievement} account={account}/>
+    <TierTableAccountRow key={account.id} achievement={achievement} account={account} translations={translations}/>
   ));
 };
 
-interface TierTableAccountRowProps {
-  achievement: Achievement,
+interface TierTableAccountRowProps extends TierTableRowsProps {
   account: Gw2Account,
 }
 
-const TierTableAccountRow: FC<TierTableAccountRowProps> = ({ achievement, account }) => {
+const TierTableAccountRow: FC<TierTableAccountRowProps> = ({ achievement, account, translations }) => {
   const { tiers, flags } = achievement;
   const achievements = useSubscription('achievements', account.id);
 
@@ -119,9 +129,9 @@ const TierTableAccountRow: FC<TierTableAccountRowProps> = ({ achievement, accoun
           })}
           <td align="right" className={styles.totalColumn}>
             {requiresPrerequisites && !hasPrerequisites ? (
-              <Tip tip="Missing prerequisites"><Icon icon="lock"/></Tip>
+              <Tip tip={translations['achievement.tiers.missingPrerequisites']}><Icon icon="lock"/></Tip>
             ) : (requiresUnlock && !hasUnlock ? (
-              <Tip tip="Missing unlock"><Icon icon="lock"/></Tip>
+              <Tip tip={translations['achievement.tiers.missingUnlock']}><Icon icon="lock"/></Tip>
             ) : (
               <>
                 {progress?.repeated && `(↻ ${progress.repeated}) `}
@@ -135,12 +145,11 @@ const TierTableAccountRow: FC<TierTableAccountRowProps> = ({ achievement, accoun
   );
 };
 
-interface TierTableSnapshotRowProps {
-  achievement: Achievement,
+interface TierTableSnapshotRowProps extends TierTableRowsProps {
   snapshot: AchievementProgressSnapshot,
 }
 
-const TierTableSnapshotRow: FC<TierTableSnapshotRowProps> = ({ achievement, snapshot }) => {
+const TierTableSnapshotRow: FC<TierTableSnapshotRowProps> = ({ achievement, snapshot, translations }) => {
   const { tiers, flags } = achievement;
   const [account, data] = snapshot;
 
@@ -179,9 +188,9 @@ const TierTableSnapshotRow: FC<TierTableSnapshotRowProps> = ({ achievement, snap
       })}
       <td align="right" className={styles.totalColumn}>
         {requiresPrerequisites && !hasPrerequisites ? (
-          <Tip tip="Missing prerequisites"><Icon icon="lock"/></Tip>
+          <Tip tip={translations['achievement.tiers.missingPrerequisites']}><Icon icon="lock"/></Tip>
         ) : (requiresUnlock && !hasUnlock ? (
-          <Tip tip="Missing unlock"><Icon icon="lock"/></Tip>
+          <Tip tip={translations['achievement.tiers.missingUnlock']}><Icon icon="lock"/></Tip>
         ) : (
           <>
             {progress?.repeated && `(↻ ${progress.repeated}) `}

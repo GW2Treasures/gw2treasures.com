@@ -20,6 +20,7 @@ import { AchievementPoints } from './AchievementPoints';
 import { UserGate } from '../User/gate';
 import type { AchievementTableReward } from './AchievementTable.data';
 import { AchievementRewardItems, AchievementRewardTitles } from './AchievementRewards';
+import { getTranslate } from '@/lib/translate';
 
 export interface AchievementTableProps {
   language: Language,
@@ -63,44 +64,46 @@ export const AchievementTable: FC<AchievementTableProps> = ({ language, achievem
   const anyHasTitle = sortedAchievements.some(({ rewards }) => rewards.some(({ title }) => title !== null));
   const anyHasItem = sortedAchievements.some(({ rewards }) => rewards.some(({ item }) => item !== null));
 
+  const t = getTranslate(language);
+
   const Achievements = createDataTable(sortedAchievements, ({ id }) => id);
 
   const historicCount = sortedAchievements.filter(({ historic }) => !historic).length;
 
   const table = (
     <Achievements.Table collapsed={collapsed === 'historic' ? historicCount : collapsed}>
-      <Achievements.Column id="id" title="ID" sortBy="id" hidden small align="right">
+      <Achievements.Column id="id" title={t('itemTable.column.id')} sortBy="id" hidden small align="right">
         {({ id }) => id}
       </Achievements.Column>
-      <Achievements.Column id="achievement" title="Achievement" sortBy={`name_${language}`}>
+      <Achievements.Column id="achievement" title={t('achievementTable.column.achievement')} sortBy={`name_${language}`}>
         {(achievement) => <AchievementLink achievement={achievement}/>}
       </Achievements.Column>
-      <Achievements.Column id="flags" align="right" title="Flags" small sortBy={({ flags }) => flags.filter((flag) => displayedFlags.includes(flag)).length} hidden={!anyHasFlags}>
+      <Achievements.Column id="flags" align="right" title={t('achievementTable.column.flags')} small sortBy={({ flags }) => flags.filter((flag) => displayedFlags.includes(flag)).length} hidden={!anyHasFlags}>
         {({ flags }) => <AchievementFlags flags={flags}/>}
       </Achievements.Column>
-      <Achievements.Column id="mastery" title={<MasteryColumnHeader/>} sortBy="mastery" hidden={showMastery === undefined ? !anyHasMastery : !showMastery}>
+      <Achievements.Column id="mastery" title={<MasteryColumnHeader>{t('achievementTable.column.mastery')}</MasteryColumnHeader>} sortBy="mastery" hidden={showMastery === undefined ? !anyHasMastery : !showMastery}>
         {({ mastery }) => mastery && <Mastery mastery={mastery}/>}
       </Achievements.Column>
-      <Achievements.Column id="title" title={<TitleColumnHeader/>} sortBy={({ rewards }) => rewards.filter(({ title }) => title !== null).length} hidden={showRewardsTitle === undefined ? !anyHasTitle : !showRewardsTitle}>
+      <Achievements.Column id="title" title={<TitleColumnHeader>{t('achievementTable.column.title')}</TitleColumnHeader>} sortBy={({ rewards }) => rewards.filter(({ title }) => title !== null).length} hidden={showRewardsTitle === undefined ? !anyHasTitle : !showRewardsTitle}>
         {({ rewards }) => <AchievementRewardTitles rewards={rewards} language={language}/>}
       </Achievements.Column>
-      <Achievements.Column id="items" title="Items" sortBy={({ rewards }) => rewards.filter(({ item }) => item !== null).length} hidden={!anyHasItem}>
+      <Achievements.Column id="items" title={t('achievementTable.column.items')} sortBy={({ rewards }) => rewards.filter(({ item }) => item !== null).length} hidden={!anyHasItem}>
         {({ rewards }) => <AchievementRewardItems rewards={rewards}/>}
       </Achievements.Column>
-      <Achievements.Column id="unlocks" title="Unlocks" align="right" small hidden sortBy="unlocks">
-        {({ unlocks }) => unlocks && <Tip tip="Data provided by gw2efficiency"><FormatNumber value={Math.round(unlocks * 1000) / 10} unit="%"/></Tip>}
+      <Achievements.Column id="unlocks" title={t('achievementTable.column.unlocks')} align="right" small hidden sortBy="unlocks">
+        {({ unlocks }) => unlocks && <Tip tip={t('achievementTable.unlocks.source')}><FormatNumber value={Math.round(unlocks * 1000) / 10} unit="%"/></Tip>}
       </Achievements.Column>
-      <Achievements.Column id="points" align="right" title="AP" small sortBy="points">
+      <Achievements.Column id="points" align="right" title={t('achievementTable.column.points')} small sortBy="points">
         {({ points }) => <AchievementPoints points={points}/>}
       </Achievements.Column>
-      <Achievements.DynamicColumns id="account-progress" title="Account Progress" headers={<AccountAchievementProgressHeader/>}>
+      <Achievements.DynamicColumns id="account-progress" title={t('achievementTable.column.accountProgress')} headers={<AccountAchievementProgressHeader/>}>
         {(achievement) => <AccountAchievementProgressRow achievement={achievement}/>}
       </Achievements.DynamicColumns>
       <Achievements.Column id="actions" title="" small fixed>
         {({ id }) => (
           <DropDown button={<Button iconOnly appearance="menu"><Icon icon="more"/></Button>} preferredPlacement="right-start">
             <MenuList>
-              <LinkButton appearance="menu" icon="eye" href={`/achievement/${id}`}>View Achievement</LinkButton>
+              <LinkButton appearance="menu" icon="eye" href={`/achievement/${id}`}>{t('achievementTable.viewAchievement')}</LinkButton>
             </MenuList>
           </DropDown>
         )}
@@ -110,9 +113,9 @@ export const AchievementTable: FC<AchievementTableProps> = ({ language, achievem
 
   const settings = (
     <UserGate key="settings">
-      <DropDown button={<Button icon="settings">Settings</Button>}>
+      <DropDown button={<Button icon="settings">{t('settings')}</Button>}>
         <MenuList>
-          <AchievementProgressToggle key="progressType"/>
+          <AchievementProgressToggle key="progressType" objectives={t('achievementTable.progress.objectives')} points={t('achievementTable.progress.points')}/>
         </MenuList>
       </DropDown>
     </UserGate>
@@ -135,5 +138,5 @@ export const AchievementTable: FC<AchievementTableProps> = ({ language, achievem
   );
 };
 
-const MasteryColumnHeader = () => (<><Icon icon="mastery"/> Mastery</>);
-const TitleColumnHeader = () => (<><Icon icon="title"/> Title</>);
+const MasteryColumnHeader: FC<{ children: ReactNode }> = ({ children }) => (<><Icon icon="mastery"/> {children}</>);
+const TitleColumnHeader: FC<{ children: ReactNode }> = ({ children }) => (<><Icon icon="title"/> {children}</>);

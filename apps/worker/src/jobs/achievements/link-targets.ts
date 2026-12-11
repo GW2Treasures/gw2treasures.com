@@ -1,4 +1,5 @@
 import type { PrismaTransaction } from '../../db';
+import { reconcileHallOfMonuments } from './hall-of-monuments';
 
 /** Link unresolved rows when their targets have been imported. */
 export async function reconcileAchievementTargets(db: PrismaTransaction) {
@@ -22,4 +23,5 @@ export async function reconcileAchievementTargets(db: PrismaTransaction) {
     UPDATE "AchievementReward" AS r SET "titleId" = t.id
     FROM "Title" AS t
     WHERE r.type = 'Title' AND r."titleId" IS NULL AND r."rawId" = t.id`;
+  await reconcileHallOfMonuments(db);
 }

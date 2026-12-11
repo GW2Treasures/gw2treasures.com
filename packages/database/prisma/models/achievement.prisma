@@ -27,6 +27,11 @@ model Achievement {
   prerequisitesIds Int[]
   prerequisiteFor  Achievement[] @relation(name: "prerequisites")
 
+  // Hall of Monuments achievements are linked to the achievement they track (matched by name)
+  hallOfMonumentsTarget   Achievement?  @relation("hallOfMonuments", fields: [hallOfMonumentsTargetId], references: [id], onDelete: SetNull)
+  hallOfMonumentsTargetId Int?
+  hallOfMonumentsFor      Achievement[] @relation("hallOfMonuments")
+
   bits    AchievementBit[]
   rewards AchievementReward[]
 
@@ -58,6 +63,7 @@ model Achievement {
   version Int @default(0)
 
   @@index([createdAt])
+  @@index([hallOfMonumentsTargetId])
   @@index([name_de(ops: raw("gin_trgm_ops")), name_en(ops: raw("gin_trgm_ops")), name_es(ops: raw("gin_trgm_ops")), name_fr(ops: raw("gin_trgm_ops"))], type: Gin)
 }
 

@@ -2,7 +2,7 @@
 
 ARG node_version=26.15.0-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965d4269b7ade77b54a8392
 # renovate: datasource=npm packageName=pnpm
-ARG pnpm_version=12.29.0
+ARG pnpm_version=12.30.1
 
 # common base for all stages
 FROM node:${node_version} AS base

@@ -16,7 +16,7 @@
     "@dnd-kit/helpers": "0.5.4",
     "@dnd-kit/react": "0.5.4",
     "@floating-ui/react": "0.27.20",
-    "@floating-ui/react-dom": "2.1.9",
+    "@floating-ui/react-dom": "2.1.10",
     "@formatjs/intl-localematcher": "0.10.4",
     "@gw2/chatlink": "0.1.1",
     "@gw2/markup-react": "1.0.1",

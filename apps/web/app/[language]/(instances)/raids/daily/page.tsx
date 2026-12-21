@@ -15,13 +15,14 @@ import { FormatDay } from './format-day';
 import { getCanonicalUrl, getCurrentAndNextWeek } from './helper';
 import styles from './page.module.css';
 import { LinkButton } from '@gw2treasures/ui/components/Form/Button';
+import { now } from '@/lib/now';
 
 export default async function RaidDailyPage({ searchParams }: PageProps<'/[language]/raids/daily'>) {
   const { date: rawDate } = await searchParams;
   await pageView('/raids/daily');
 
   const date = getDateOrFallback(Array.isArray(rawDate) ? rawDate[0] : rawDate);
-  const today = formatDate(new Date());
+  const today = formatDate(await now());
   const parsedDate = new Date(date);
 
   const days = getCurrentAndNextWeek(parsedDate).map((day) => ({

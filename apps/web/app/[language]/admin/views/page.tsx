@@ -7,13 +7,14 @@ import { ensureUserIsAdmin } from '../admin';
 import { Chart } from '@/components/Chart/Chart';
 import { Switch } from '@gw2treasures/ui/components/Form/Switch';
 import { createMetadata } from '@/lib/metadata';
+import { now } from '@/lib/now';
 
 type Interval = 'hour' | 'day';
 type Days = '7' | '30';
 
 const getViews = cache(async function getViews(interval: Interval, days: Days) {
   const db = await database();
-  const daysAgo = new Date();
+  const daysAgo = await now();
   daysAgo.setDate(daysAgo.getDate() - Number(days));
 
   const intervalSize = interval === 'hour' ? '1 hour' : '1 day';

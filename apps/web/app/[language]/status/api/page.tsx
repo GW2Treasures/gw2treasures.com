@@ -11,13 +11,14 @@ import { PeriodSelect } from './period-select';
 import { availablePeriods } from './available-periods';
 import { Tip } from '@gw2treasures/ui/components/Tip/Tip';
 import { createMetadata } from '@/lib/metadata';
+import { now } from '@/lib/now';
 
 async function getData(hours: number) {
   const db = await database();
-  const now = new Date();
+  const currentTime = await now();
 
-  const past = new Date();
-  past.setHours(now.getHours() - hours);
+  const past = new Date(currentTime);
+  past.setHours(currentTime.getHours() - hours);
 
   const apiRequests = await db.apiRequest.findMany({ where: { createdAt: { gte: past }}, orderBy: { createdAt: 'desc' }});
 

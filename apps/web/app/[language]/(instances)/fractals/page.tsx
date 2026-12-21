@@ -27,6 +27,7 @@ import { createMetadata } from '@/lib/metadata';
 import { BonusEvent, getBonusEvent, isBonusEventActive } from '@/app/[language]/bonus-event/bonus-events';
 import { FestivalTimer } from '@/components/Reset/FestivalTimer';
 import { Notice } from '@gw2treasures/ui/components/Notice/Notice';
+import { now } from '@/lib/now';
 
 // Kinfall and above have CM
 const firstCMScale = 95;
@@ -52,7 +53,7 @@ export default async function FractalsPage({ searchParams }: PageProps<'/[langua
 
   const achievements = groupById(await getAchievements(achievementIds));
 
-  const today = formatDate(new Date());
+  const today = formatDate(await now());
   const date = getDateOrFallback(Array.isArray(rawDate) ? rawDate[0] : rawDate);
   const parsedDate = new Date(date);
   const tierString = getTierOrFallback(Array.isArray(rawTier) ? rawTier[0] : rawTier);

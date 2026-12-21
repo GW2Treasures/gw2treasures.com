@@ -34,6 +34,7 @@ import { DailyRaidBountyCell, RaidEncounterClearCell, RaidWingClearCell, require
 import styles from './page.module.css';
 import og from './og.png';
 import { LinkButton } from '@gw2treasures/ui/components/Form/Button';
+import { now } from '@/lib/now';
 
 const alpha = '25';
 const RaidCategoryColor: Record<RaidId, string> = {
@@ -47,10 +48,10 @@ const RaidCategoryColor: Record<RaidId, string> = {
   visions_of_eternity: MasteryColors.Magic + alpha,
 };
 
-function getEmboldenedIndex() {
+function getEmboldenedIndex(currentTime: Date) {
   const offsetStart = new Date(Date.UTC(2025, 1, 17, 8, 30));
 
-  const millisecondsSince = new Date().valueOf() - offsetStart.valueOf();
+  const millisecondsSince = currentTime.valueOf() - offsetStart.valueOf();
   const fullWeeksSince = Math.floor(millisecondsSince / (7 * 24 * 60 * 60 * 1000));
 
   const index = fullWeeksSince % 8;
@@ -114,7 +115,8 @@ export default async function RaidsPage({ searchParams }: PageProps<'/[language]
   const [{ items }, { achievements, achievementCategories }] = await Promise.all([getRaidItems(), getRaidAchievements()]);
   await pageView('/raids');
 
-  const weeklyWingIndex = getEmboldenedIndex() + 1;
+  const currentTime = await now();
+  const weeklyWingIndex = getEmboldenedIndex(currentTime) + 1;
   const raidWingIds = raids.flatMap((r) => r.wings).filter((wing) => wing.type === 'wing').map(({ id }) => id);
   const emboldenedWingId = raidWingIds[weeklyWingIndex - 1];
   const callOfTheMistsWingId = raidWingIds[(weeklyWingIndex % 8)];
@@ -123,10 +125,10 @@ export default async function RaidsPage({ searchParams }: PageProps<'/[language]
 
   const categories = groupById(achievementCategories);
 
-  const dayOfYearIndex = getDayOfYearIndex();
+  const dayOfYearIndex = getDayOfYearIndex(currentTime);
   const dailySet = getDailySet(dayOfYearIndex);
 
-  const today = new Date(formatDate(new Date()));
+  const today = new Date(formatDate(currentTime));
   const remainingDays = getCurrentAndNextWeek(today)
     .filter(({ date, isNextWeek }) => !isNextWeek && date >= today)
     .map(({ date }) => ({ date, bosses: getDailySet(getDayOfYearIndex(date)) as readonly (RaidWingEncounterId | RaidEncounterId)[] }));

@@ -11,6 +11,7 @@ import { colorPalette } from './colors';
 import { Notice } from '@gw2treasures/ui/components/Notice/Notice';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { createMetadata } from '@/lib/metadata';
+import { now } from '@/lib/now';
 
 export default async function TradingpostChartsPage({ searchParams }: PageProps<'/[language]/tradingpost/compare'>) {
   const db = await database();
@@ -21,7 +22,7 @@ export default async function TradingpostChartsPage({ searchParams }: PageProps<
     .filter((id) => !isNaN(id) && id > 0 && Number.isInteger(id))
     .slice(0, 50);
 
-  const date = new Date();
+  const date = await now();
   date.setDate(date.getDate() - 90);
 
   const items = await db.item.findMany({

@@ -1,4 +1,4 @@
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { ItemList } from '@/components/ItemList/ItemList';
 import { HeroLayout } from '@/components/Layout/HeroLayout';
@@ -15,6 +15,7 @@ import { createMetadata } from '@/lib/metadata';
 import { getLanguage } from '@/lib/translate';
 
 const getAchievementGroups = cache(async (language: string) => {
+  const db = await database();
   const groups = await db.achievementGroup.findMany({
     include: {
       achievementCategories: {

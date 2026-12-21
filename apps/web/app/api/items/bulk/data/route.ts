@@ -1,4 +1,4 @@
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { publicApi, type PublicApiResponse } from '../../..';
 import { cache } from '@/lib/cache';
 import type { Language } from '@gw2treasures/database';
@@ -8,6 +8,7 @@ const maxItemId = Math.pow(2, 31) - 1;
 const maxAge = 60 * 60;
 
 const getData = cache(async (ids: number[], language: Language): Promise<PublicApiResponse> => {
+  const db = await database();
   const items = await db.item.findMany({
     where: { id: { in: ids }},
     select: {

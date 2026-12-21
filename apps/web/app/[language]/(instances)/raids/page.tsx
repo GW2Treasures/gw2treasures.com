@@ -11,7 +11,7 @@ import { cache } from '@/lib/cache';
 import { linkProperties, linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import { createMetadata } from '@/lib/metadata';
 import { pageView } from '@/lib/pageView';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { groupById } from '@gw2treasures/helper/group-by';
 import { getDayOfYearIndex } from '@gw2treasures/static-data/fractals/index';
@@ -59,6 +59,7 @@ function getEmboldenedIndex() {
 }
 
 const getRaidAchievements = cache(async () => {
+  const db = await database();
   const [achievementCategories, achievements] = await Promise.all([
     db.achievementCategory.findMany({
       where: { achievementGroupId: '1CAFA333-0C2B-4782-BC4C-7DA30E9CE289', removedFromApi: false },
@@ -76,6 +77,7 @@ const getRaidAchievements = cache(async () => {
 }, ['raid-achievement-categories2'], { revalidate: 60 * 60 });
 
 const getRaidItems = cache(async () => {
+  const db = await database();
   const items = await db.item.findMany({
     where: { id: { in: Object.values(raidBossCoffers) }},
     select: linkProperties,

@@ -1,9 +1,10 @@
 import { cache } from 'react';
-import { db } from './prisma';
+import { database } from './database';
 import { headers } from 'next/headers';
 import { after } from 'next/server';
 
 export const pageView = cache(async function pageView(page: string, pageId?: number) {
+  const db = await database();
   const header = await headers();
 
   // don't log page views for bots and prefetch

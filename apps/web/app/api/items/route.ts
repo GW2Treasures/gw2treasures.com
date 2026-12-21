@@ -1,10 +1,11 @@
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { publicApi } from '..';
 import { cache } from '@/lib/cache';
 
 const maxAge = 60;
 
 const getData = cache(async ({ rarity, type, subtype, weight, tpTradeable, mysticForge, containerContents }) => {
+  const db = await database();
   const items = await db.item.findMany({
     where: {
       rarity, type, subtype, weight, tpTradeable,

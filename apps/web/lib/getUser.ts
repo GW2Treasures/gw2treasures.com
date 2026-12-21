@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { cookies, headers } from 'next/headers';
-import { db } from '@/lib/prisma';
+import { database } from './database';
 import { cache } from 'react';
 import { UserRole } from '@gw2treasures/database';
 import { getAuthCookieSettings } from './auth/cookie';
@@ -35,6 +35,7 @@ export const getUser = cache(async function getUser(): Promise<SessionUser | und
 });
 
 async function getSessionFromDb(sessionId: string | null) {
+  const db = await database();
   if(!sessionId) {
     return undefined;
   }

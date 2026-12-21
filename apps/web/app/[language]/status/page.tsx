@@ -1,12 +1,13 @@
 import { FormatNumber } from '@/components/Format/FormatNumber';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { HeroLayout } from '@/components/Layout/HeroLayout';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import Link from 'next/link';
 import styles from './page.module.css';
 import { createMetadata } from '@/lib/metadata';
 
-function getStatus() {
+async function getStatus() {
+  const db = await database();
   const last30Minutes = new Date();
   last30Minutes.setMinutes(last30Minutes.getMinutes() - 30);
 

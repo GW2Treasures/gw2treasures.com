@@ -3,7 +3,7 @@ import { Description } from '@/components/Layout/Description';
 import { ColumnSelect } from '@/components/Table/ColumnSelect';
 import { cache } from '@/lib/cache';
 import { linkProperties } from '@/lib/linkProperties';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { createItemTable, LegendaryItemDataTable } from '../table';
 import { pageView } from '@/lib/pageView';
@@ -14,6 +14,7 @@ const ignoredItems: number[] = [
 ];
 
 const loadItems = cache(async () => {
+  const db = await database();
   const items = await db.item.findMany({
     where: {
       type: { in: ['UpgradeComponent'] },

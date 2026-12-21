@@ -2,12 +2,13 @@ import { FormatNumber } from '@/components/Format/FormatNumber';
 import { PageLayout } from '@/components/Layout/PageLayout';
 import { cache } from '@/lib/cache';
 import { createMetadata } from '@/lib/metadata';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { createDataTable } from '@gw2treasures/ui/components/Table/DataTable';
 import type { ReactNode } from 'react';
 
-const getDbStats = cache(() => {
+const getDbStats = cache(async () => {
+  const db = await database();
   return Promise.all([
     db.$queryRaw<{ table_name: string, size: bigint, size_index: bigint, size_total: bigint, rows: number }[]>`
       SELECT * FROM (

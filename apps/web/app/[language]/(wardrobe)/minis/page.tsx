@@ -2,10 +2,11 @@ import { MiniTable } from '@/components/Mini/MiniTable';
 import { cache } from '@/lib/cache';
 import { linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import { createMetadata } from '@/lib/metadata';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 
 const getMinis = cache(async () => {
+  const db = await database();
   return await db.mini.findMany({
     select: {
       ...linkPropertiesWithoutRarity,

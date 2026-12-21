@@ -7,7 +7,7 @@ import { cache } from '@/lib/cache';
 import { linkProperties } from '@/lib/linkProperties';
 import { createMetadata } from '@/lib/metadata';
 import { pageView } from '@/lib/pageView';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getLanguage } from '@/lib/translate';
 import type { Language } from '@gw2treasures/database';
 import { range } from '@gw2treasures/helper/range';
@@ -16,7 +16,8 @@ import { Notice } from '@gw2treasures/ui/components/Notice/Notice';
 import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 
-const getRecentlyAddedItems = cache(() => {
+const getRecentlyAddedItems = cache(async () => {
+  const db = await database();
   return db.item.findMany({
     select: { ...linkProperties, createdAt: true },
     orderBy: { createdAt: 'desc' },
@@ -24,7 +25,8 @@ const getRecentlyAddedItems = cache(() => {
   });
 }, ['items:recently-added'], { revalidate: 60 });
 
-const getRecentlyUpdatedItems = cache((language: Language) => {
+const getRecentlyUpdatedItems = cache(async (language: Language) => {
+  const db = await database();
   return db.revision.findMany({
     where: { entity: 'Item', type: 'Update', language },
     select: { id: true, createdAt: true, itemHistory: { select: { item: { select: linkProperties }}}},

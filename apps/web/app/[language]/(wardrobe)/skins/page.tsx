@@ -1,4 +1,4 @@
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { FormatDate } from '@/components/Format/FormatDate';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { ItemList } from '@/components/ItemList/ItemList';
@@ -13,6 +13,7 @@ import type { Type } from '@/components/Item/ItemType.types';
 import { createMetadata } from '@/lib/metadata';
 
 const getSkins = cache(async () => {
+  const db = await database();
   const [newSkins, byTypes] = await Promise.all([
     db.skin.findMany({ take: 24, include: { icon: true }, orderBy: { createdAt: 'desc' }}),
     db.skin.groupBy({ by: ['type', 'subtype'], orderBy: [{ type: 'asc' }, { _count: { id: 'desc' }}], _count: true, _max: { iconId: true }})

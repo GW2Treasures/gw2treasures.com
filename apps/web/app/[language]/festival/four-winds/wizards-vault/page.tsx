@@ -6,7 +6,7 @@ import { WizardsVaultTable } from '@/components/WizardsVault/WizardsVaultTable';
 import { cache } from '@/lib/cache';
 import { createMetadata } from '@/lib/metadata';
 import { pageView } from '@/lib/pageView';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { Icon } from '@gw2treasures/ui';
 import Link from 'next/link';
@@ -21,6 +21,7 @@ const objectiveIds: number[] = [
 ];
 
 const loadData = cache(async function loadData() {
+  const db = await database();
   const [objectives] = await Promise.all([
     db.wizardsVaultObjective.findMany({
       where: { id: { in: objectiveIds }}

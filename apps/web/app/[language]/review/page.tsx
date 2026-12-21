@@ -1,4 +1,4 @@
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { HeroLayout } from '@/components/Layout/HeroLayout';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { Table } from '@gw2treasures/ui/components/Table/Table';
@@ -9,6 +9,7 @@ import { Trans } from '@/components/I18n/Trans';
 import { createMetadata } from '@/lib/metadata';
 
 const getQueues = async function getQueues() {
+  const db = await database();
   const queues = await db.review.groupBy({
     by: ['queue'],
     where: { state: 'Open' },

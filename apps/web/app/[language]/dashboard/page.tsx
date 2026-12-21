@@ -1,6 +1,6 @@
 import { Dashboard } from './dashboard';
 import { decodeColumns, type Column } from './helper';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { linkProperties, linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import { groupBy, groupById } from '@gw2treasures/helper/group-by';
 import { cache } from 'react';
@@ -37,33 +37,36 @@ const loadColumns = cache(async (columns: Column[]): Promise<Column[]> => {
   });
 });
 
-function loadItems(ids: number[] | undefined) {
+async function loadItems(ids: number[] | undefined) {
   if(!ids || ids.length === 0) {
     return [];
   }
 
+  const db = await database();
   return db.item.findMany({
     where: { id: { in: ids }},
     select: linkProperties
   });
 }
 
-function loadCurrencies(ids: number[] | undefined) {
+async function loadCurrencies(ids: number[] | undefined) {
   if(!ids || ids.length === 0) {
     return [];
   }
 
+  const db = await database();
   return db.currency.findMany({
     where: { id: { in: ids }},
     select: linkPropertiesWithoutRarity
   });
 }
 
-function loadAchievements(ids: number[] | undefined) {
+async function loadAchievements(ids: number[] | undefined) {
   if(!ids || ids.length === 0) {
     return [];
   }
 
+  const db = await database();
   return db.achievement.findMany({
     where: { id: { in: ids }},
     select: { ...linkPropertiesWithoutRarity, flags: true, prerequisitesIds: true }

@@ -1,6 +1,6 @@
 import type { Language } from '@gw2treasures/database';
 import DetailLayout from '@/components/Layout/DetailLayout';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { compareLocalizedName, localizedName } from '@/lib/localizedName';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { Json } from '@/components/Format/Json';
@@ -20,6 +20,7 @@ import type { AchievementCategory } from '@gw2api/types/data/achievement-categor
 export type AchievementCategoryPageProps = PageProps<'/[language]/achievement/category/[id]'>;
 
 const getAchievementCategory = cache(async (id: number, language: Language) => {
+  const db = await database();
   const [achievementCategory, revision] = await Promise.all([
     db.achievementCategory.findUnique({
       where: { id },
@@ -111,6 +112,7 @@ async function AchievementCategoryPage({ params }: AchievementCategoryPageProps)
 export default AchievementCategoryPage;
 
 export const generateMetadata = createMetadata<AchievementCategoryPageProps>(async ({ params }) => {
+  const db = await database();
   const language = await getLanguage();
   const { id: idParam } = await params;
   const id = Number(idParam);

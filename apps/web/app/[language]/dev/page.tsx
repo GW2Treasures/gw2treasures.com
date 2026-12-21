@@ -3,11 +3,12 @@ import { getUser } from '@/lib/getUser';
 import { LinkButton } from '@gw2treasures/ui/components/Form/Button';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import Link from 'next/link';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { List } from '@gw2treasures/ui/components/Layout/List';
 import { createMetadata } from '@/lib/metadata';
 
 async function getApplications() {
+  const db = await database();
   const user = await getUser();
 
   const applications = user

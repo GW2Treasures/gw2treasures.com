@@ -1,5 +1,5 @@
 import type { Language } from '@gw2treasures/database';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import DetailLayout from '@/components/Layout/DetailLayout';
 import { notFound } from 'next/navigation';
@@ -20,6 +20,7 @@ import { getLanguage } from '@/lib/translate';
 import type { GuildUpgrade } from '@gw2api/types/data/guild';
 
 const getGuildUpgrade = cache(async (id: number) => {
+  const db = await database();
   if(isNaN(id)) {
     notFound();
   }
@@ -40,6 +41,7 @@ const getGuildUpgrade = cache(async (id: number) => {
 }, ['guild-upgrade'], { revalidate: 60 });
 
 const getRevision = cache(async (id: number, language: Language, revisionId?: string) => {
+  const db = await database();
   const revision = revisionId
     ? await db.revision.findUnique({ where: { id: revisionId }})
     : await db.revision.findFirst({ where: { [`currentGuildUpgrade_${language}`]: { id }}});

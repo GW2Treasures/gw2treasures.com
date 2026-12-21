@@ -1,4 +1,5 @@
 import { unstable_cache as nextCache } from 'next/cache';
+import { runtimeCached } from './runtime-cached';
 
 export function cache<Args extends unknown[], Return>(cb: (...args: Args) => Promise<Return>, keyParts: string[], options?: {
   /** in seconds */
@@ -11,7 +12,7 @@ export function cache<Args extends unknown[], Return>(cb: (...args: Args) => Pro
     options
   );
 
-  return async (...args: Args) => JSON.parse(await cached(...args), deserialize);
+  return runtimeCached(async (...args: Args) => JSON.parse(await cached(...args), deserialize));
 }
 
 function serialize<T>(this: T, key: keyof T, value: unknown) {

@@ -1,11 +1,12 @@
 import type { Language } from '@gw2treasures/database';
 import { notFound } from 'next/navigation';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { cache } from '@/lib/cache';
 import { linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import type { Skill } from '@gw2api/types/data/skill';
 
 export const getSkill = cache(async (id: number, language: Language) => {
+  const db = await database();
   const skill = await db.skill.findUnique({
     where: { id },
     include: {
@@ -27,6 +28,7 @@ export const getSkill = cache(async (id: number, language: Language) => {
 }, ['skill'], { revalidate: 60 });
 
 export const getRevision = cache(async (id: number, language: Language, revisionId?: string) => {
+  const db = await database();
   const revision = revisionId
     ? await db.revision.findUnique({ where: { id: revisionId }})
     : await db.revision.findFirst({ where: { [`currentSkill_${language}`]: { id }}});

@@ -11,7 +11,7 @@ import { Waypoint } from '@/components/Waypoint/Waypoint';
 import { cache } from '@/lib/cache';
 import { linkProperties } from '@/lib/linkProperties';
 import { createMetadata } from '@/lib/metadata';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { Scope } from '@gw2me/client';
 import { groupById } from '@gw2treasures/helper/group-by';
@@ -87,6 +87,7 @@ const CHASING_SHADOWS_ACHIEVEMENT_IDS = [
 const FRACTALLINE_DUST_ITEM_ID = 105336;
 
 const getData = cache(async () => {
+  const db = await database();
   const [achievements, fractallineDust] = await Promise.all([
     db.achievement.findMany({
       where: { achievementCategoryId: { in: [461, 462] }},

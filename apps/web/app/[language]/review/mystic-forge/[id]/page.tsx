@@ -4,7 +4,7 @@ import { HeroLayout } from '@/components/Layout/HeroLayout';
 import { Notice } from '@gw2treasures/ui/components/Notice/Notice';
 import { getUser } from '@/lib/getUser';
 import { linkProperties, linkPropertiesWithoutRarity } from '@/lib/linkProperties';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { Button, LinkButton } from '@gw2treasures/ui/components/Form/Button';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { notFound } from 'next/navigation';
@@ -22,6 +22,7 @@ import { createMetadata } from '@/lib/metadata';
 import { getLanguage } from '@/lib/translate';
 
 const getReview = async function getReview(id: string) {
+  const db = await database();
   const review = await db.review.findUnique({
     where: { id },
     include: {
@@ -47,6 +48,7 @@ const getReview = async function getReview(id: string) {
 type ReviewMysticForgePageProps = PageProps<'/[language]/review/mystic-forge/[id]'>;
 
 export default async function ReviewMysticForgePage({ params }: ReviewMysticForgePageProps) {
+  const db = await database();
   const { id } = await params;
   const { item, review } = await getReview(id);
   const { recipeId, outputCountMin, outputCountMax, ingredients } = review.changes as unknown as SubmitEditMysticForgeOrder;

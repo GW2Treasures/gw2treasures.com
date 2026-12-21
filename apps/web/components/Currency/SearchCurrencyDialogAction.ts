@@ -1,8 +1,9 @@
 'use server';
 
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 
 export async function getCurrencies() {
+  const db = await database();
   const currencies = await db.currency.findMany({
     include: { icon: true },
     orderBy: { order: 'asc' },

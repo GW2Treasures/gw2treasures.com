@@ -9,13 +9,14 @@ import { Separator } from '@gw2treasures/ui/components/Layout/Separator';
 import { Json } from '@/components/Format/Json';
 import { notFound } from 'next/navigation';
 import { Fragment } from 'react';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { cache } from '@/lib/cache';
 import { createMetadata } from '@/lib/metadata';
 import type { Skill } from '@gw2api/types/data/skill';
 import { Gw2Markup } from '@/components/Format/Gw2Markup';
 
 const getRevisions = cache(async (idA: string, idB: string) => {
+  const db = await database();
   const [a, b] = await Promise.all([
     db?.revision.findUnique({ where: { id: idA }}),
     db?.revision.findUnique({ where: { id: idB }}),

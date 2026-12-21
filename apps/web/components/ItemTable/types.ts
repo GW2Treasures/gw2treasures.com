@@ -1,6 +1,5 @@
 import { Prisma } from '@gw2treasures/database';
 import type { FC } from 'react';
-import type { db } from '@/lib/prisma';
 import type { Signed } from './query';
 import type { TranslationId } from '@/lib/translate';
 
@@ -16,7 +15,7 @@ export interface ItemTableQuery<Model extends QueryModel = 'item'> {
 export type QueryModel = keyof ColumnModelTypes;
 
 export type Result<Select extends Prisma.ItemSelect> =
-  Awaited<ReturnType<typeof db.item.findFirstOrThrow<{ select: Select }>>>;
+  Prisma.ItemGetPayload<{ select: Select }>;
 
 export type OrderBy<T = Prisma.ItemOrderByWithRelationInput> = T | T[];
 

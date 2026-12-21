@@ -1,6 +1,6 @@
 import type { Language } from '@gw2treasures/database';
 import DetailLayout from '@/components/Layout/DetailLayout';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { notFound } from 'next/navigation';
 import { MiniInfobox } from '@/components/Mini/MiniInfobox';
@@ -20,6 +20,7 @@ import { createMetadata } from '@/lib/metadata';
 import { getLanguage } from '@/lib/translate';
 
 const getMini = cache(async (id: number, language: Language) => {
+  const db = await database();
   const [mini, revision] = await Promise.all([
     db.mini.findUnique({
       where: { id },

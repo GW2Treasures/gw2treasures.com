@@ -5,7 +5,7 @@ import { StructuredData } from '@/components/StructuredData/StructuredData';
 import { cache } from '@/lib/cache';
 import { linkProperties, linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import { pageView } from '@/lib/pageView';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { absoluteUrl } from '@/lib/url';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
@@ -36,6 +36,7 @@ const itemIds = [
 ];
 
 const loadData = cache(async function loadData() {
+  const db = await database();
   const [items, currencies] = await Promise.all([
     db.item.findMany({
       where: { id: { in: itemIds }},

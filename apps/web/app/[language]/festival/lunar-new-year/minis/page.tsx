@@ -6,7 +6,7 @@ import { MiniTable } from '@/components/Mini/MiniTable';
 import { cache } from '@/lib/cache';
 import { createMetadata } from '@/lib/metadata';
 import { pageView } from '@/lib/pageView';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { requiredScopes } from '../helper';
 
@@ -31,6 +31,7 @@ const miniIds = [
 ];
 
 const loadData = cache(async function loadData() {
+  const db = await database();
   const [minis] = await Promise.all([
     db.mini.findMany({
       where: { id: { in: miniIds }},

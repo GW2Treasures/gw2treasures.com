@@ -1,4 +1,4 @@
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import styles from './page.module.css';
 import { ItemLink } from '@/components/Item/ItemLink';
 import { linkProperties } from '@/lib/linkProperties';
@@ -13,6 +13,7 @@ import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { createMetadata } from '@/lib/metadata';
 
 export default async function TradingpostChartsPage({ searchParams }: PageProps<'/[language]/tradingpost/compare'>) {
+  const db = await database();
   const { ids = [] } = await searchParams;
   const itemIds = (Array.isArray(ids) ? ids : [ids])
     .flatMap((rawIds) => rawIds.split(','))

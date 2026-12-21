@@ -1,5 +1,5 @@
 import { linkProperties } from '@/lib/linkProperties';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { notFound } from 'next/navigation';
 import type { FC } from 'react';
 import { EditMysticForgeClient } from './EditMysticForge.client';
@@ -13,6 +13,7 @@ export interface EditMysticForgeProps {
 }
 
 export const EditMysticForge: FC<EditMysticForgeProps> = async ({ outputItemId, recipeId }) => {
+  const db = await database();
   const user = await getUser();
 
   if(!user) {

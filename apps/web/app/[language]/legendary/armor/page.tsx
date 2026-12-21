@@ -2,7 +2,7 @@ import { Trans } from '@/components/I18n/Trans';
 import { ColumnSelect } from '@/components/Table/ColumnSelect';
 import { cache } from '@/lib/cache';
 import { linkProperties } from '@/lib/linkProperties';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getLanguage, getTranslate, translateMany } from '@/lib/translate';
 import { createItemTable, LegendaryItemDataTable } from '../table';
 import { TableFilterButton, TableFilterProvider, type TableFilterDefinition } from '@/components/Table/TableFilter';
@@ -18,6 +18,7 @@ import { Gw2Accounts } from '@/components/Gw2Api/Gw2Accounts';
 import { createMetadata } from '@/lib/metadata';
 
 const loadItems = cache(async () => {
+  const db = await database();
   const items = await db.item.findMany({
     where: { type: 'Armor', legendaryArmoryMaxCount: { not: null }},
     select: {

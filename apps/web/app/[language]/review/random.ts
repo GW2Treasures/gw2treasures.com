@@ -1,7 +1,8 @@
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { Prisma, ReviewQueue } from '@gw2treasures/database';
 
 export async function getRandomReviewId(queue: ReviewQueue, skip?: string): Promise<string | undefined> {
+  const db = await database();
   const where: Prisma.ReviewWhereInput = { queue, state: 'Open', id: { not: skip }};
   const count = await db.review.count({ where });
 

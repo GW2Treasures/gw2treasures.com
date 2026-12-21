@@ -2,7 +2,7 @@ import { Trans } from '@/components/I18n/Trans';
 import { ItemLink } from '@/components/Item/ItemLink';
 import { cache } from '@/lib/cache';
 import { linkProperties } from '@/lib/linkProperties';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { groupById } from '@gw2treasures/helper/group-by';
 import { createDataTable } from '@gw2treasures/ui/components/Table/DataTable';
 import { globalColumnRenderer as itemTableColumn } from '@/components/ItemTable/columns';
@@ -31,6 +31,7 @@ import { MathIf } from '@/components/Format/math/if';
 import { createMetadata } from '@/lib/metadata';
 
 const loadItems = cache(async function loadItems(ids: number[]) {
+  const db = await database();
   const items = await db.item.findMany({
     where: { id: { in: ids }},
     select: {

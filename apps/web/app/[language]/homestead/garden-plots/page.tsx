@@ -1,7 +1,7 @@
 import { Trans } from '@/components/I18n/Trans';
 import { createDataTable } from '@gw2treasures/ui/components/Table/DataTable';
 import { linkProperties, linkPropertiesWithoutRarity } from '@/lib/linkProperties';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { ItemLink } from '@/components/Item/ItemLink';
 import { ColumnSelect } from '@/components/Table/ColumnSelect';
 import { groupById } from '@gw2treasures/helper/group-by';
@@ -111,6 +111,7 @@ const gemIcon: Icon = { id: 502065, signature: '220061640ECA41C0577758030357221B
 
 const getData = cache(
   async ({ itemIds, achievementIds }: { itemIds: number[], achievementIds: number[] }) => {
+    const db = await database();
     const [items, achievements] = await Promise.all([
       db.item.findMany({
         where: { id: { in: itemIds }},

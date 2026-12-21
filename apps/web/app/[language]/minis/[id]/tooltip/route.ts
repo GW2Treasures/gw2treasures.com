@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import type { Language } from '@gw2treasures/database';
 import { NextResponse } from 'next/server';
 import { createTooltip } from '@/components/Mini/MiniTooltip';
@@ -8,7 +8,8 @@ import type { Mini } from '@gw2api/types/data/mini';
 import type { RouteHandler } from '@/lib/next';
 import { getLanguage } from '@/lib/translate';
 
-const getMiniRevision = cache((id: number, language: Language, revisionId?: string) => {
+const getMiniRevision = cache(async (id: number, language: Language, revisionId?: string) => {
+  const db = await database();
   return revisionId
     ? db.revision.findFirst({ where: { id: revisionId, entity: 'Mini' }})
     : db.revision.findFirst({ where: { [`currentMini_${language}`]: { id }}});

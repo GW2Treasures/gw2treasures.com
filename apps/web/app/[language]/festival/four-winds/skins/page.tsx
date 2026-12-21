@@ -4,7 +4,7 @@ import { Description } from '@/components/Layout/Description';
 import { PageLayout } from '@/components/Layout/PageLayout';
 import { SkinTable } from '@/components/Skin/SkinTable';
 import { cache } from '@/lib/cache';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { requiredScopes } from '../helper';
 import { pageView } from '@/lib/pageView';
 import { getLanguage, getTranslate } from '@/lib/translate';
@@ -91,6 +91,7 @@ const skinSetNames: string[] = [
 ];
 
 const loadData = cache(async function loadData() {
+  const db = await database();
   const [skins, sets] = await Promise.all([
     db.skin.findMany({
       where: { id: { in: skinIds }},

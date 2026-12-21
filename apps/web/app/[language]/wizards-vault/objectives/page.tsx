@@ -8,13 +8,14 @@ import { WizardsVaultTrackIcon } from '@/components/WizardsVault/track-icon';
 import { cache } from '@/lib/cache';
 import { compareLocalizedName, localizedName } from '@/lib/localizedName';
 import { createMetadata } from '@/lib/metadata';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getLanguage } from '@/lib/translate';
 import { FlexRow } from '@gw2treasures/ui/components/Layout/FlexRow';
 import { createDataTable } from '@gw2treasures/ui/components/Table/DataTable';
 import Link from 'next/link';
 
-const getObjectives = cache(() => {
+const getObjectives = cache(async () => {
+  const db = await database();
   return db.wizardsVaultObjective.findMany();
 }, ['wizards-vault-objectives'], { revalidate: 60 * 60 });
 

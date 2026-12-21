@@ -19,7 +19,7 @@ import { Gw2AccountBodyCells, Gw2AccountHeaderCells } from '@/components/Gw2Api/
 import { AccountAchievementProgressCell } from '@/components/Achievement/AccountAchievementProgress';
 import { Icon } from '@gw2treasures/ui';
 import { cache } from '@/lib/cache';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import { groupById } from '@gw2treasures/helper/group-by';
 import { AchievementLink } from '@/components/Achievement/AchievementLink';
@@ -33,10 +33,13 @@ const firstCMScale = 95;
 
 const requiredScopes: Scope[] = [Scope.GW2_Account, Scope.GW2_Progression];
 
-const getAchievements = cache((ids: number[]) => db.achievement.findMany({
-  where: { id: { in: ids }},
-  select: { ...linkPropertiesWithoutRarity, flags: true, prerequisitesIds: true }
-}), ['fractal-achievements'], { revalidate: 60 });
+const getAchievements = cache(async (ids: number[]) => {
+  const db = await database();
+  return db.achievement.findMany({
+    where: { id: { in: ids }},
+    select: { ...linkPropertiesWithoutRarity, flags: true, prerequisitesIds: true }
+  });
+}, ['fractal-achievements'], { revalidate: 60 });
 
 const achievementIds = [
   ...scales.map(({ daily_achievement_id }) => daily_achievement_id),

@@ -1,7 +1,7 @@
 import { FlexRow } from '@gw2treasures/ui/components/Layout/FlexRow';
 import { PageLayout } from '@/components/Layout/PageLayout';
 import { getUser } from '@/lib/getUser';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { Button } from '@gw2treasures/ui/components/Form/Button';
 import { CopyButton } from '@gw2treasures/ui/components/Form/Buttons/CopyButton';
 import { Label } from '@gw2treasures/ui/components/Form/Label';
@@ -17,6 +17,7 @@ import { deleteApplication, saveApplication, updateOrigins } from './actions';
 import { createMetadata } from '@/lib/metadata';
 
 async function getApplication(id: string) {
+  const db = await database();
   const user = await getUser();
 
   if(!user) {

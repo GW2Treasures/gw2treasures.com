@@ -1,6 +1,6 @@
 import type { Language } from '@gw2treasures/database';
 import DetailLayout from '@/components/Layout/DetailLayout';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { localizedName } from '@/lib/localizedName';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { Json } from '@/components/Format/Json';
@@ -33,7 +33,7 @@ import { achievementTableInclude } from '@/components/Achievement/AchievementTab
 import type { ReactNode } from 'react';
 import { Mastery, MasteryColors } from '@/components/Achievement/Mastery';
 import Link from 'next/link';
-import { getRevision } from './data';
+import { loadRevision } from './data';
 import { Notice } from '@gw2treasures/ui/components/Notice/Notice';
 import { AchievementProgressShareButton } from '@/components/Achievement/share/progress-button';
 import type { AchievementProgressSnapshot } from '@/components/Achievement/share/types';
@@ -54,6 +54,7 @@ export interface AchievementPageComponentProps {
 }
 
 const getAchievement = cache(async (id: number, language: Language, revisionId?: string) => {
+  const db = await database();
   const [achievement, revision] = await Promise.all([
     db.achievement.findUnique({
       where: { id },
@@ -78,7 +79,7 @@ const getAchievement = cache(async (id: number, language: Language, revisionId?:
         },
       }
     }),
-    getRevision(id, language, revisionId)
+    loadRevision(id, language, revisionId)
   ]);
 
   if(!achievement || !revision.data) {

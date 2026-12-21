@@ -2,9 +2,10 @@ import { ItemLink } from '@/components/Item/ItemLink';
 import { ItemList } from '@/components/ItemList/ItemList';
 import { linkProperties } from '@/lib/linkProperties';
 import { compareLocalizedName, localizedName } from '@/lib/localizedName';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import type { Language } from '@gw2treasures/database';
 import { unstable_cache } from 'next/cache';
+import { runtimeCached } from '@/lib/runtime-cached';
 import { DyeColor } from '@/components/Color/DyeColor';
 import { hexToRgb } from '@/components/Color/hex-to-rgb';
 import { createDataTable } from '@gw2treasures/ui/components/Table/DataTable';
@@ -16,7 +17,8 @@ import { ColorAccountUnlockCell, requiredScopes } from '@/components/Color/unloc
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { createMetadata } from '@/lib/metadata';
 
-const getColors = unstable_cache((language: Language) => {
+const getColors = runtimeCached(unstable_cache(async (language: Language) => {
+  const db = await database();
   return db.color.findMany({
     select: {
       id: true,
@@ -31,7 +33,7 @@ const getColors = unstable_cache((language: Language) => {
     },
     orderBy: { id: 'asc' }
   });
-}, ['get-colors']);
+}, ['get-colors']));
 
 export default async function ColorPage() {
   const language = await getLanguage();

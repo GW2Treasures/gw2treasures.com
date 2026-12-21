@@ -1,7 +1,7 @@
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { PageLayout } from '@/components/Layout/PageLayout';
 import { cache, Suspense, type FC } from 'react';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { FormatDate } from '@/components/Format/FormatDate';
 import { Code } from '@/components/Layout/Code';
 import { FormatNumber } from '@/components/Format/FormatNumber';
@@ -16,7 +16,8 @@ import { FlexRow } from '@gw2treasures/ui/components/Layout/FlexRow';
 import { Table } from '@gw2treasures/ui/components/Table/Table';
 import { createMetadata } from '@/lib/metadata';
 
-const getApplications = cache(() => {
+const getApplications = cache(async () => {
+  const db = await database();
   const lastDay = new Date();
   lastDay.setHours(lastDay.getHours() - 24);
 
@@ -73,6 +74,7 @@ export const generateMetadata = createMetadata({
 });
 
 const RequestsChart: FC = async () => {
+  const db = await database();
   const requests = await db.$queryRaw<{ time: Date, endpoint: string, value: number }[]>`
       SELECT
         time_bucket_gapfill('1 hour'::INTERVAL, time) AS "time",

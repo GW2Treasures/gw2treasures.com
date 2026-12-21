@@ -5,12 +5,14 @@ import { authCookie } from '@/lib/auth/cookie';
 import { expiresAtFromExpiresIn } from '@/lib/expiresAtFromExpiresIn';
 import { getUser } from '@/lib/getUser';
 import { cookies } from 'next/headers';
-import { gw2me } from '@/lib/gw2me';
+import { getGw2MeClient } from '@/lib/gw2me';
 import { absoluteUrl } from '@/lib/url';
 import { getReturnToUrl } from '@/lib/login-url';
 
 export async function GET(request: NextRequest) {
   try {
+    const gw2me = await getGw2MeClient();
+
     // get code from querystring
     const { code, state } = gw2me.parseAuthorizationResponseSearchParams(request.nextUrl.searchParams);
 

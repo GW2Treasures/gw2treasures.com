@@ -1,6 +1,6 @@
 'use server';
 
-import { gw2me } from '@/lib/gw2me';
+import { getGw2MeClient } from '@/lib/gw2me';
 import { absoluteUrl, getCurrentUrl } from '@/lib/url';
 import { Scope, type AuthorizationUrlParams } from '@gw2me/client';
 import { prepareAuthRequest } from '@/app/[language]/login/login.action';
@@ -19,6 +19,7 @@ export async function reauthorize(requiredScopes: Scope[], prompt?: Authorizatio
   const auth = await prepareAuthRequest(currentUrl.pathname + currentUrl.search);
 
   // get gw2.me auth url
+  const gw2me = await getGw2MeClient();
   const url = gw2me.getAuthorizationUrl({
     redirect_uri,
     scopes,

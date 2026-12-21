@@ -6,7 +6,7 @@ import { Scope } from '@gw2me/client';
 import type { UserProvider } from '@gw2treasures/database';
 import { expiresAtFromExpiresIn } from '@/lib/expiresAtFromExpiresIn';
 import { type FetchAccountResponse, ErrorCode, type FetchAccessTokenResponse } from './types';
-import { gw2me } from '@/lib/gw2me';
+import { getGw2MeClient } from '@/lib/gw2me';
 import { isDefined } from '@gw2treasures/helper/is';
 
 export async function fetchAccounts(requiredScopes: Scope[]): Promise<FetchAccountResponse> {
@@ -37,6 +37,7 @@ export async function fetchAccounts(requiredScopes: Scope[]): Promise<FetchAccou
 
   let response;
   try {
+    const gw2me = await getGw2MeClient();
     response = await gw2me.api(access_token).accounts();
   } catch(e) {
     console.error(e);
@@ -74,6 +75,7 @@ export async function fetchAccessTokens(accountIds: string[]): Promise<FetchAcce
     return { error: ErrorCode.REAUTHORIZE };
   }
 
+  const gw2me = await getGw2MeClient();
   const api = gw2me.api(gw2meToken);
 
   const subtokens = await Promise.all(accountIds.map(
@@ -108,6 +110,7 @@ async function ensureActiveAccessToken({
   }
 
   if(refreshToken && (refreshTokenExpiresAt === null || refreshTokenExpiresAt > now)) {
+    const gw2me = await getGw2MeClient();
     const fresh = await gw2me.refreshToken({ refresh_token: refreshToken });
 
     await db.userProvider.update({

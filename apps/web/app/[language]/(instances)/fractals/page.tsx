@@ -85,6 +85,7 @@ export default async function FractalsPage({ searchParams }: PageProps<'/[langua
     );
 
   const fractalRush = getBonusEvent(BonusEvent.FractalRush);
+  const isFractalRushActive = await isBonusEventActive(fractalRush);
 
   const Fractals = createDataTable(fractals, ({ scale }) => scale);
 
@@ -92,7 +93,7 @@ export default async function FractalsPage({ searchParams }: PageProps<'/[langua
 
   return (
     <>
-      {isBonusEventActive(fractalRush) && (
+      {isFractalRushActive && (
         <Notice>
           <FlexRow align="space-between" wrap>
             <div>

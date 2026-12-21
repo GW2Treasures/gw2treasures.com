@@ -64,10 +64,11 @@ export default async function DungeonsPage() {
   const talesOfDungeonDelving = currencies.get(CURRENCY_TALES_OF_DUNGEON_DELVING_ID)!;
 
   const dungeonRush = getBonusEvent(BonusEvent.DungeonRush);
+  const isDungeonRushActive = await isBonusEventActive(dungeonRush);
 
   return (
     <>
-      {isBonusEventActive(dungeonRush) && (
+      {isDungeonRushActive && (
         <div style={{ background: 'light-dark(#b8ffd6, #1c5133)', margin: '-16px -16px 16px', padding: 16, lineHeight: 1.5, borderBottom: '1px solid var(--color-border-transparent)' }}>
           <FlexRow align="space-between" wrap>
             <div>

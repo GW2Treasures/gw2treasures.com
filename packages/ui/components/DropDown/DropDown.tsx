@@ -1,9 +1,10 @@
 'use client';
 
 import { arrow, autoUpdate, flip, hide, offset, type Placement, shift, size, useClick, useDismiss, useFloating, useFocus, useInteractions, useTransitionStyles, FloatingPortal, FloatingFocusManager, FloatingArrow } from '@floating-ui/react';
-import { Children, cloneElement, type FC, type ReactElement, type ReactNode, useRef, useState, type HTMLProps, use } from 'react';
+import { Children, cloneElement, type FC, type ReactElement, type ReactNode, useRef, useState, type HTMLProps } from 'react';
 import styles from './DropDown.module.css';
 import { isTruthy } from '@gw2treasures/helper/is';
+import { unwrapLazy } from '../../lib/react';
 
 export interface DropDown {
   button: ReactElement<HTMLProps<HTMLElement>>,
@@ -44,11 +45,9 @@ export const DropDown: FC<DropDown> = ({ children, button, preferredPlacement = 
 
   const { styles: transitionStyles, isMounted } = useTransitionStyles(context);
 
-  // @ts-expect-error this is a workaround, because react@19 somehow broke passing children elements (Tooltip is a client component, children is usually a server component)
-  //   before react@19 `children` was `<Lazy/>`, now it is `{ $$typeof: Symbol(react.lazy) }`.
-  //   We need access to the component props (especially ref) for the tooltip to function correctly
-  //   This seems to work for now, but I need to create a reproduction for this and report it to get it fixed.
-  if(button.$$typeof === Symbol.for('react.lazy')) { button = use(button._payload); }
+  // the button is usually rendered by a server component and can arrive as a lazy node on the client.
+  // We need access to its props (especially ref) to clone it.
+  button = unwrapLazy(button);
 
   return (
     <>

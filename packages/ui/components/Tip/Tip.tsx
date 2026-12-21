@@ -2,6 +2,7 @@
 
 import { arrow, autoUpdate, flip, FloatingPortal, offset, type Placement, shift, useDismiss, useFloating, useFocus, useHover, useInteractions, useRole, useTransitionStyles, FloatingArrow } from '@floating-ui/react';
 import { cloneElement, type FC, type ReactNode, useRef, useState, isValidElement } from 'react';
+import { unwrapLazy } from '../../lib/react';
 import styles from './Tip.module.css';
 
 export interface TipProps {
@@ -37,11 +38,15 @@ export const Tip: FC<TipProps> = ({ children, tip, preferredPlacement = 'top' })
 
   const { styles: transitionStyles, isMounted } = useTransitionStyles(context);
 
-  // if the children is not a react element (for example a simple string, an array, lazy component),
+  // server components passed as children can arrive as lazy elements on the client (while their chunk is still loading),
+  // while they are already resolved during SSR. Unwrap them, so server and client render the same element.
+  const resolvedChildren = unwrapLazy(children);
+
+  // if the children is not a react element (for example a string, number or array),
   // we need to wrap it in a span to get DOM events.
-  const child = !isValidElement(children)
-    ? <span>{children}</span>
-    : children;
+  const child = !isValidElement(resolvedChildren)
+    ? <span>{resolvedChildren}</span>
+    : resolvedChildren;
 
   return (
     <>

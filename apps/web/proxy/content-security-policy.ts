@@ -1,4 +1,4 @@
-import { getBaseUrl } from '@/lib/url';
+import { getBaseUrl, withSubdomain } from '@/lib/url';
 import type { NextMiddleware } from './types';
 import { Language } from '@gw2treasures/database';
 
@@ -16,9 +16,10 @@ export const contentSecurityPolicyMiddleware: NextMiddleware = async (request, n
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
 
   // generate list of alternate language hosts
+  const baseUrl = await getBaseUrl();
   const alternateLanguageHosts = languageSubdomains
     .filter((language) => language !== subdomain)
-    .map((language) => getBaseUrl(language).host);
+    .map((language) => withSubdomain(baseUrl, language).host);
 
   // construct CSP header
   const cspHeader = `

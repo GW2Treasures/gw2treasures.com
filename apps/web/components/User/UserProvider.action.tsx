@@ -26,5 +26,5 @@ export async function extendUserSessionAction() {
 
   // extend cookie lifetime
   const cookieStore = await cookies();
-  cookieStore.set(authCookie(user.session.id, newExpiresAt));
+  cookieStore.set(await authCookie(user.session.id, newExpiresAt));
 }

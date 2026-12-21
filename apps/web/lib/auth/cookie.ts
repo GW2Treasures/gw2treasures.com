@@ -8,24 +8,26 @@ export const SessionCookieName = 'gw2t-session';
 export const expiresIn = 365 * 24 * 60 * 60; // 1 year
 
 /** Base auth cookie settings */
-export const authCookieSettings: Omit<ResponseCookie, 'value' | 'expires'> = {
-  name: SessionCookieName,
+export async function getAuthCookieSettings(): Promise<Omit<ResponseCookie, 'value' | 'expires'>> {
+  return {
+    name: SessionCookieName,
 
-  domain: '.' + getBaseUrl().hostname,
-  sameSite: 'lax',
-  httpOnly: true,
-  priority: 'high',
-  path: '/',
+    domain: '.' + (await getBaseUrl()).hostname,
+    sameSite: 'lax',
+    httpOnly: true,
+    priority: 'high',
+    path: '/',
 
-  // always set to secure
-  // `localhost` is considered a secure origin so this works even in dev
-  secure: true,
-};
+    // always set to secure
+    // `localhost` is considered a secure origin so this works even in dev
+    secure: true,
+  };
+}
 
 /** Create auth cookie with session id and expiration timestamp */
-export function authCookie(sessionId: string, expiresAt: Date): ResponseCookie {
+export async function authCookie(sessionId: string, expiresAt: Date): Promise<ResponseCookie> {
   return {
-    ...authCookieSettings,
+    ...await getAuthCookieSettings(),
 
     value: sessionId,
     expires: expiresAt

@@ -2,18 +2,19 @@ import { Language } from '@gw2treasures/database';
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { getLanguage } from './translate';
+import { env } from './env';
 
-const baseUrl: undefined | Readonly<URL> = process.env.GW2T_URL ? new URL(process.env.GW2T_URL) : undefined;
+/** Returns the base url (`GW2T_URL`), optionally with a language or `api` subdomain. */
+export async function getBaseUrl(subdomain?: Language | 'api'): Promise<URL> {
+  const baseUrl = new URL(await env('GW2T_URL'));
 
-export function getBaseUrl(subdomain?: Language | 'api'): Readonly<URL> {
-  if(!baseUrl) {
-    throw new Error('Missing required environment variable GW2T_URL');
-  }
+  return subdomain
+    ? withSubdomain(baseUrl, subdomain)
+    : baseUrl;
+}
 
-  if(!subdomain) {
-    return baseUrl;
-  }
-
+/** Returns a copy of `baseUrl` with a language or `api` subdomain. */
+export function withSubdomain(baseUrl: Readonly<URL>, subdomain: Language | 'api'): URL {
   const localizedUrl = new URL(baseUrl);
   localizedUrl.hostname = `${subdomain}.${localizedUrl.hostname}`;
 
@@ -45,15 +46,17 @@ export async function absoluteUrl(href: string) {
 
 const allLanguages = ['x-default', ...Object.values(Language)] as const;
 
-export function getAlternateUrls(path: string, currentLanguage: Language) {
+export async function getAlternateUrls(path: string, currentLanguage: Language) {
+  const baseUrl = await getBaseUrl();
+
   // build canonical url
-  const canonical = new URL(path, getBaseUrl(currentLanguage));
+  const canonical = new URL(path, withSubdomain(baseUrl, currentLanguage));
 
   // build alternate languages
   const alternates = allLanguages.filter(
     (language) => language !== currentLanguage
-  ).map<[language: string, base: URL]>(
-    (language) => [language, language === 'x-default' ? getBaseUrl() : getBaseUrl(language)]
+  ).map<[language: string, base: Readonly<URL>]>(
+    (language) => [language, language === 'x-default' ? baseUrl : withSubdomain(baseUrl, language)]
   ).map<[language: string, url: string]>(
     ([language, base]) => {
       const url = new URL(path, base);

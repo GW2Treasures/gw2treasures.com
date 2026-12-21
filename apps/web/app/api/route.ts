@@ -5,7 +5,7 @@ import { NextResponse } from 'next/server';
 export async function GET() {
   const language = await getLanguage();
 
-  const documentation = new URL('/dev/api', getBaseUrl());
+  const documentation = new URL('/dev/api', await getBaseUrl());
 
   return NextResponse.json({ api: true, language, documentation });
 }

@@ -27,11 +27,11 @@ export const sitemaps: Record<string, Sitemap> = {
     async getEntries(language, skip, take) {
       const items = await db.item.findMany({ skip, take, select: { id: true, updatedAt: true }});
 
-      return items.map((item) => getEntryForUrl(
+      return Promise.all(items.map((item) => getEntryForUrl(
         language,
         `/item/${item.id}`,
         { lastmod: item.updatedAt }
-      ));
+      )));
 
     }
   },
@@ -43,11 +43,11 @@ export const sitemaps: Record<string, Sitemap> = {
     async getEntries(language, skip, take) {
       const skills = await db.skill.findMany({ skip, take, select: { id: true, updatedAt: true }});
 
-      return skills.map((skill) => getEntryForUrl(
+      return Promise.all(skills.map((skill) => getEntryForUrl(
         language,
         `/skill/${skill.id}`,
         { lastmod: skill.updatedAt }
-      ));
+      )));
 
     }
   },
@@ -59,11 +59,11 @@ export const sitemaps: Record<string, Sitemap> = {
     async getEntries(language, skip, take) {
       const traits = await db.trait.findMany({ skip, take, select: { id: true, updatedAt: true }});
 
-      return traits.map((trait) => getEntryForUrl(
+      return Promise.all(traits.map((trait) => getEntryForUrl(
         language,
         `/traits/${trait.id}`,
         { lastmod: trait.updatedAt }
-      ));
+      )));
 
     }
   },
@@ -75,11 +75,11 @@ export const sitemaps: Record<string, Sitemap> = {
     async getEntries(language, skip, take) {
       const professions = await db.profession.findMany({ skip, take, select: { id: true, updatedAt: true }});
 
-      return professions.map((profession) => getEntryForUrl(
+      return Promise.all(professions.map((profession) => getEntryForUrl(
         language,
         `/professions/${profession.id}`,
         { lastmod: profession.updatedAt }
-      ));
+      )));
     }
   },
   'achievements': {
@@ -90,11 +90,11 @@ export const sitemaps: Record<string, Sitemap> = {
     async getEntries(language, skip, take) {
       const achievements = await db.achievement.findMany({ skip, take, select: { id: true, updatedAt: true }});
 
-      return achievements.map((achievement) => getEntryForUrl(
+      return Promise.all(achievements.map((achievement) => getEntryForUrl(
         language,
         `/achievement/${achievement.id}`,
         { lastmod: achievement.updatedAt }
-      ));
+      )));
     }
   },
   'achievement-categories': {
@@ -105,11 +105,11 @@ export const sitemaps: Record<string, Sitemap> = {
     async getEntries(language, skip, take) {
       const achievementCategories = await db.achievementCategory.findMany({ skip, take, select: { id: true, updatedAt: true }});
 
-      return achievementCategories.map((category) => getEntryForUrl(
+      return Promise.all(achievementCategories.map((category) => getEntryForUrl(
         language,
         `/achievement/category/${category.id}`,
         { lastmod: category.updatedAt }
-      ));
+      )));
     }
   },
   'builds': {
@@ -120,7 +120,7 @@ export const sitemaps: Record<string, Sitemap> = {
     async getEntries(language, skip, take) {
       const builds = await db.build.findMany({ skip, take, select: { id: true, updatedAt: true }});
 
-      return builds.map((build) => getEntryForUrl(language, `/build/${build.id}`, { lastmod: build.updatedAt }));
+      return Promise.all(builds.map((build) => getEntryForUrl(language, `/build/${build.id}`, { lastmod: build.updatedAt })));
     }
   },
   'currencies': {
@@ -131,7 +131,7 @@ export const sitemaps: Record<string, Sitemap> = {
     async getEntries(language, skip, take) {
       const currencies = await db.currency.findMany({ skip, take, select: { id: true, updatedAt: true }});
 
-      return currencies.map((currency) => getEntryForUrl(language, `/currency/${currency.id}`, { lastmod: currency.updatedAt }));
+      return Promise.all(currencies.map((currency) => getEntryForUrl(language, `/currency/${currency.id}`, { lastmod: currency.updatedAt })));
     }
   },
   'skins': {
@@ -142,7 +142,7 @@ export const sitemaps: Record<string, Sitemap> = {
     async getEntries(language, skip, take) {
       const skins = await db.skin.findMany({ skip, take, select: { id: true, updatedAt: true }});
 
-      return skins.map((skin) => getEntryForUrl(language, `/skin/${skin.id}`, { lastmod: skin.updatedAt }));
+      return Promise.all(skins.map((skin) => getEntryForUrl(language, `/skin/${skin.id}`, { lastmod: skin.updatedAt })));
     }
   },
   'minis': {
@@ -153,7 +153,7 @@ export const sitemaps: Record<string, Sitemap> = {
     async getEntries(language, skip, take) {
       const minis = await db.mini.findMany({ skip, take, select: { id: true, updatedAt: true }});
 
-      return minis.map((mini) => getEntryForUrl(language, `/minis/${mini.id}`, { lastmod: mini.updatedAt }));
+      return Promise.all(minis.map((mini) => getEntryForUrl(language, `/minis/${mini.id}`, { lastmod: mini.updatedAt })));
     }
   },
   'static': {
@@ -163,7 +163,7 @@ export const sitemaps: Record<string, Sitemap> = {
     },
 
     getEntries(language) {
-      return [
+      return Promise.all([
         '/',
         '/about',
         '/status',
@@ -247,13 +247,13 @@ export const sitemaps: Record<string, Sitemap> = {
         '/legendary/armor',
         '/legendary/trinkets',
         '/legendary/relics',
-      ].map((page) => getEntryForUrl(language, page));
+      ].map((page) => getEntryForUrl(language, page)));
     }
   }
 };
 
-function getEntryForUrl(currentLanguage: Language, pathname: string, additionalProps: Omit<SitemapEntry, 'url' | 'alternates'> = {}): SitemapEntry {
-  const alternates = getAlternateUrls(pathname, currentLanguage);
+async function getEntryForUrl(currentLanguage: Language, pathname: string, additionalProps: Omit<SitemapEntry, 'url' | 'alternates'> = {}): Promise<SitemapEntry> {
+  const alternates = await getAlternateUrls(pathname, currentLanguage);
 
   return {
     url: alternates.canonical,

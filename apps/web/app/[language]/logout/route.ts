@@ -1,5 +1,5 @@
 import { db } from '@/lib/prisma';
-import { authCookieSettings, SessionCookieName } from '@/lib/auth/cookie';
+import { getAuthCookieSettings, SessionCookieName } from '@/lib/auth/cookie';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 
@@ -19,7 +19,7 @@ export async function POST() {
   }
 
   // delete cookie
-  cookieStore.delete(authCookieSettings);
+  cookieStore.delete(await getAuthCookieSettings());
 
   // set logout cookie to show message
   cookieStore.set('logout', '1', { maxAge: 2, httpOnly: true, path: '/login', secure: true });

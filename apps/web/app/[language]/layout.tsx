@@ -39,7 +39,7 @@ export default async function RootLayout({ children, modal }: LayoutProps<'/[lan
   const language = await getLanguage();
 
   return (
-    <html lang={language} className={cx(bitter.variable, wotfard.variable)} data-base-url={getBaseUrl().toString()}>
+    <html lang={language} className={cx(bitter.variable, wotfard.variable)} data-base-url={(await getBaseUrl()).toString()}>
       <head>
         <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#b7000d"/>
       </head>

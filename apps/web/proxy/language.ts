@@ -23,7 +23,7 @@ export const languageMiddleware: NextMiddleware = async (request, next, data) =>
     // if no language was detected we need to redirect to the correct domain
     const language = rememberedLanguage ?? getLanguageFromAcceptLanguage(request);
 
-    url.hostname = getBaseUrl(language).hostname;
+    url.hostname = (await getBaseUrl(language)).hostname;
 
     // if we attempted to do this already, show error
     if(request.cookies.has('redirect_loop')) {

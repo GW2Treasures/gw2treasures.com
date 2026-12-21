@@ -15,13 +15,14 @@ import { AchievementLink } from '@/components/Achievement/AchievementLink';
 import { cache } from '@/lib/cache';
 import { PageView } from '@/components/PageView/PageView';
 import { Snow } from '../festival/wintersday/snow';
-import { Festival, getActiveFestival } from '../festival/festivals';
+import { Festival } from '../festival/festivals';
 import { LunarNewYearHero } from '../festival/lunar-new-year/hero';
 import ogImage from './og.png';
 import { DungeonRushLink } from '../bonus-event/dungeon-rush/DungeonRushLink';
 import gw2treasuresSab from './gw2treasures-sab.png';
 import { getLanguage, getTranslate } from '@/lib/translate';
-import { BonusEvent, getActiveBonusEvent } from '../bonus-event/bonus-events';
+import { BonusEvent } from '../bonus-event/bonus-events';
+import { getActiveEvents } from '@/lib/active-events';
 import { createMetadata } from '@/lib/metadata';
 import { HalloweenHero, heroNoImageClass } from '../festival/halloween/_hero/hero';
 import { EvonGnashbladesBirthdayLink } from '../bonus-event/evon-gnashblades-birthday/EvonGnashbladesBirthdayLink';
@@ -30,8 +31,7 @@ async function HomePage() {
   const language = await getLanguage();
   const t = getTranslate(language);
 
-  const festival = getActiveFestival();
-  const bonusEvent = getActiveBonusEvent();
+  const { festival, bonusEvent } = await getActiveEvents();
 
   const hero = festivalHero[festival?.type ?? 'default'] ?? festivalHero.default;
 

@@ -30,6 +30,12 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname, '../../'),
   transpilePackages: ['@gw2treasures/ui'],
 
+  // onig.wasm is read from the filesystem by starry-night (see components/Layout/Highlight.tsx)
+  // resolve the real path, so the traced `node_modules/vscode-oniguruma` symlink is not replaced with a directory only containing the wasm
+  outputFileTracingIncludes: {
+    '/[language]/dev/**': [path.relative(__dirname, require.resolve('vscode-oniguruma/release/onig.wasm'))],
+  },
+
   reactCompiler: true,
 
   // permanently redirected pages

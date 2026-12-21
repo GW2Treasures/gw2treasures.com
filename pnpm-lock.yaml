@@ -279,9 +279,6 @@ importers:
       '@gw2treasures/icons':
         specifier: workspace:*
         version: link:../../packages/icons
-      '@gw2treasures/onig':
-        specifier: workspace:*
-        version: link:../../packages/onig
       '@gw2treasures/static-data':
         specifier: workspace:*
         version: link:../../packages/static-data
@@ -375,6 +372,9 @@ importers:
       sharp:
         specifier: 0.35.6
         version: 0.35.6(@types/node@26.6.12)
+      vscode-oniguruma:
+        specifier: 2.0.1
+        version: 2.0.1
     devDependencies:
       '@gw2api/types':
         specifier: 0.0.43
@@ -603,12 +603,6 @@ importers:
       tslib:
         specifier: 2.9.1
         version: 2.9.1
-
-  packages/onig:
-    devDependencies:
-      vscode-oniguruma:
-        specifier: 2.0.1
-        version: 2.0.1
 
   packages/publish-package:
     devDependencies:

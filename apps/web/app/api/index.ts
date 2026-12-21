@@ -1,5 +1,6 @@
 import { headers } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
+import { unstable_rethrow } from 'next/navigation';
 import { database } from '@/lib/database';
 import type { Language } from '@gw2treasures/database';
 import { getLanguage } from '@/lib/translate';
@@ -106,6 +107,9 @@ export function publicApi<DynamicRouteSegments extends string = never, ResponseT
         }
       });
     } catch(error) {
+      // let Next.js handle its internal errors (for example bailing out of prerendering when accessing `headers()`)
+      unstable_rethrow(error);
+
       console.error(error);
 
       return NextResponse.json<PublicApiErrorResponse>(

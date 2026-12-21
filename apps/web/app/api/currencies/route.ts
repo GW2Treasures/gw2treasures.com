@@ -1,10 +1,11 @@
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { publicApi } from '..';
 import { cache } from '@/lib/cache';
 
 const maxAge = 60;
 
 const getData = cache(async () => {
+  const db = await database();
   const currencies = await db.currency.findMany({
     select: { id: true },
     orderBy: { id: 'asc' },

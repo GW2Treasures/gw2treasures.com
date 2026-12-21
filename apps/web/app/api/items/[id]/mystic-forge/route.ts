@@ -1,4 +1,4 @@
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { publicApi, type PublicApiResponse } from '../../..';
 import { cache } from '@/lib/cache';
 
@@ -6,6 +6,7 @@ const maxItemId = Math.pow(2, 31) - 1;
 const maxAge = 60;
 
 const getMysticForgeRecipes = cache(async (id: number): Promise<PublicApiResponse> => {
+  const db = await database();
   const recipes = await db.mysticForgeRecipe.findMany({
     where: { outputItemId: id },
     select: {

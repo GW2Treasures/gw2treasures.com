@@ -1,6 +1,6 @@
 import type { Language } from '@gw2treasures/database';
 import DetailLayout from '@/components/Layout/DetailLayout';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { localizedName } from '@/lib/localizedName';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { Json } from '@/components/Format/Json';
@@ -54,6 +54,7 @@ export interface AchievementPageComponentProps {
 }
 
 const getAchievement = cache(async (id: number, language: Language, revisionId?: string) => {
+  const db = await database();
   const [achievement, revision] = await Promise.all([
     db.achievement.findUnique({
       where: { id },

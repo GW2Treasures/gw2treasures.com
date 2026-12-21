@@ -1,6 +1,6 @@
 import { Trans } from '@/components/I18n/Trans';
 import { createDataTable } from '@gw2treasures/ui/components/Table/DataTable';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { ColumnSelect } from '@/components/Table/ColumnSelect';
 import { EntityIcon } from '@/components/Entity/EntityIcon';
 import { FlexRow } from '@gw2treasures/ui/components/Layout/FlexRow';
@@ -21,17 +21,23 @@ import { stripGw2Markup } from '@gw2/markup-strip';
 import { Gw2Markup } from '@/components/Format/Gw2Markup';
 
 const getDecorations = cache(
-  () => db.homesteadDecoration.findMany({
-    include: {
-      icon: true,
-      categories: true,
-    }
-  }),
+  async () => {
+    const db = await database();
+    return db.homesteadDecoration.findMany({
+      include: {
+        icon: true,
+        categories: true,
+      }
+    });
+  },
   ['homestead-decorations'], { revalidate: 60 }
 );
 
 const getDecorationCategories = cache(
-  () => db.homesteadDecorationCategory.findMany(),
+  async () => {
+    const db = await database();
+    return db.homesteadDecorationCategory.findMany();
+  },
   ['homestead-decoration-categories'], { revalidate: 60 }
 );
 

@@ -10,7 +10,7 @@ import { linkProperties, linkPropertiesWithoutRarity } from '@/lib/linkPropertie
 import { localizedName } from '@/lib/localizedName';
 import { createMetadata } from '@/lib/metadata';
 import { pageView } from '@/lib/pageView';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import type { Language } from '@gw2treasures/database';
 import { ChatlinkType, encodeChatlink } from '@gw2/chatlink';
@@ -54,6 +54,7 @@ const knownAchievements: Record<number, RelicSet | undefined> = {
 };
 
 const loadItems = cache(async () => {
+  const db = await database();
   const items = await db.item.findMany({
     where: { id: legendaryRelicId },
     select: {
@@ -67,6 +68,7 @@ const loadItems = cache(async () => {
 }, ['legendary-relic'], { revalidate: 60 * 60 });
 
 const loadAchievements = cache(async () => {
+  const db = await database();
   const achievements = await db.achievement.findMany({
     where: {
       OR: [

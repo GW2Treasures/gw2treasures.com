@@ -4,7 +4,7 @@ import { HeroLayout } from '@/components/Layout/HeroLayout';
 import { Notice } from '@gw2treasures/ui/components/Notice/Notice';
 import { getUser } from '@/lib/getUser';
 import { linkProperties, linkPropertiesWithoutRarity } from '@/lib/linkProperties';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { Button, LinkButton } from '@gw2treasures/ui/components/Form/Button';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { Table } from '@gw2treasures/ui/components/Table/Table';
@@ -23,6 +23,7 @@ import { createMetadata } from '@/lib/metadata';
 import { getLanguage } from '@/lib/translate';
 
 const getReview = async function getReview(id: string) {
+  const db = await database();
   const review = await db.review.findUnique({
     where: { id },
     include: {

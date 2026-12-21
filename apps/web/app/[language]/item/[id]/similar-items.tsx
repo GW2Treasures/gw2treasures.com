@@ -1,11 +1,12 @@
 import { ItemTable } from '@/components/ItemTable/ItemTable';
 import { ItemTableColumnsButton } from '@/components/ItemTable/ItemTableColumnsButton';
 import { ItemTableContext } from '@/components/ItemTable/ItemTableContext';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import type { Item } from '@gw2treasures/database';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 
 export async function SimilarItems({ item }: { item: Item }) {
+  const db = await database();
   const query = {
     where: {
       id: { not: item.id },

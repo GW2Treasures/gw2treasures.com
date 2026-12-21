@@ -3,7 +3,7 @@ import { SubmitButton } from '@gw2treasures/ui/components/Form/Buttons/SubmitBut
 import { Label } from '@gw2treasures/ui/components/Form/Label';
 import { TextInput } from '@gw2treasures/ui/components/Form/TextInput';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { redirect } from 'next/navigation';
 import { getUser } from '@/lib/getUser';
 import { Notice } from '@gw2treasures/ui/components/Notice/Notice';
@@ -18,6 +18,7 @@ import { createMetadata } from '@/lib/metadata';
 
 async function createApplication(_: FormState, data: FormData): Promise<FormState> {
   'use server';
+  const db = await database();
 
   const name = data.get('name');
 
@@ -47,6 +48,7 @@ async function createApplication(_: FormState, data: FormData): Promise<FormStat
 }
 
 const getUserAndEmail = cache(async function getUserAndEmail() {
+  const db = await database();
   const user = await getUser();
   const email = user ? await db.user.findUnique({ where: { id: user.id }, select: { email: true, emailVerified: true }}) : undefined;
 

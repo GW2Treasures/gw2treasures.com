@@ -2,11 +2,12 @@
 
 import { getUser } from '@/lib/getUser';
 import { type CanSubmitResponse, type EditContentOrder, EditContentSubmitError } from './types';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { ContentChance, Prisma, ReviewState } from '@gw2treasures/database';
 import { revalidateTag } from 'next/cache';
 
 export async function submitToReview({ itemId, removedItems, addedItems, removedCurrencies, addedCurrencies }: { itemId: number } & EditContentOrder): Promise<EditContentSubmitError | true> {
+  const db = await database();
   if(removedItems.length === 0 && addedItems.length === 0 && removedCurrencies.length === 0 && addedCurrencies.length === 0) {
     console.log('No changes');
     return EditContentSubmitError.NO_CHANGES;
@@ -77,6 +78,7 @@ export async function submitToReview({ itemId, removedItems, addedItems, removed
 }
 
 export async function canSubmit(itemId: number): Promise<CanSubmitResponse> {
+  const db = await database();
   const user = await getUser();
 
   if(!user) {

@@ -1,4 +1,4 @@
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { WizardVaultObjectives } from './objectives';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -22,6 +22,7 @@ const ITEM_DAILY_CHEST = 99961;
 const ITEM_WEEKLY_CHEST = 100137;
 
 const getData = cache(async () => {
+  const db = await database();
   const now = new Date();
 
   const [season, objectiveWaypoints, items] = await Promise.all([

@@ -1,6 +1,6 @@
 'use server';
 import 'server-only';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getUser } from '@/lib/getUser';
 import { Scope } from '@gw2me/client';
 import type { UserProvider } from '@gw2treasures/database';
@@ -10,6 +10,7 @@ import { getGw2MeClient } from '@/lib/gw2me';
 import { isDefined } from '@gw2treasures/helper/is';
 
 export async function fetchAccounts(requiredScopes: Scope[]): Promise<FetchAccountResponse> {
+  const db = await database();
   const user = await getUser();
 
   if(!user) {
@@ -52,6 +53,7 @@ export async function fetchAccounts(requiredScopes: Scope[]): Promise<FetchAccou
 }
 
 export async function fetchAccessTokens(accountIds: string[]): Promise<FetchAccessTokenResponse> {
+  const db = await database();
   const user = await getUser();
 
   if(!user) {
@@ -103,6 +105,7 @@ async function ensureActiveAccessToken({
   provider,
   providerAccountId
 }: UserProvider) {
+  const db = await database();
   const now = new Date();
 
   if(accessToken && (accessTokenExpiresAt === null || accessTokenExpiresAt > now)) {

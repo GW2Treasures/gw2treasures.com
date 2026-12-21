@@ -5,11 +5,12 @@ import { cache } from '@/lib/cache';
 import { linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import { compareLocalizedName } from '@/lib/localizedName';
 import { createMetadata } from '@/lib/metadata';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import ogImage from './og.png';
 
-const getProfessions = cache(() => {
+const getProfessions = cache(async () => {
+  const db = await database();
   return db.profession.findMany({ select: linkPropertiesWithoutRarity });
 }, ['get-professions'], { revalidate: 60 * 60 });
 

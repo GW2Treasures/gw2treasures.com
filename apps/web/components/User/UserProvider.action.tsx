@@ -3,10 +3,11 @@
 import { authCookie, expiresIn } from '@/lib/auth/cookie';
 import { expiresAtFromExpiresIn } from '@/lib/expiresAtFromExpiresIn';
 import { getUser } from '@/lib/getUser';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { cookies } from 'next/headers';
 
 export async function extendUserSessionAction() {
+  const db = await database();
   const user = await getUser();
   if(!user) {
     throw new Error('Can\'t extend non existing session');

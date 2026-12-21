@@ -1,4 +1,4 @@
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getAlternateUrls } from '@/lib/url';
 import type { Language } from '@gw2treasures/database';
 
@@ -20,11 +20,13 @@ export const pageSize = 20_000;
 
 export const sitemaps: Record<string, Sitemap> = {
   'items': {
-    getCount() {
+    async getCount() {
+      const db = await database();
       return db.item.count();
     },
 
     async getEntries(language, skip, take) {
+      const db = await database();
       const items = await db.item.findMany({ skip, take, select: { id: true, updatedAt: true }});
 
       return Promise.all(items.map((item) => getEntryForUrl(
@@ -36,11 +38,13 @@ export const sitemaps: Record<string, Sitemap> = {
     }
   },
   'skills': {
-    getCount() {
+    async getCount() {
+      const db = await database();
       return db.skill.count();
     },
 
     async getEntries(language, skip, take) {
+      const db = await database();
       const skills = await db.skill.findMany({ skip, take, select: { id: true, updatedAt: true }});
 
       return Promise.all(skills.map((skill) => getEntryForUrl(
@@ -52,11 +56,13 @@ export const sitemaps: Record<string, Sitemap> = {
     }
   },
   'traits': {
-    getCount() {
+    async getCount() {
+      const db = await database();
       return db.trait.count();
     },
 
     async getEntries(language, skip, take) {
+      const db = await database();
       const traits = await db.trait.findMany({ skip, take, select: { id: true, updatedAt: true }});
 
       return Promise.all(traits.map((trait) => getEntryForUrl(
@@ -68,11 +74,13 @@ export const sitemaps: Record<string, Sitemap> = {
     }
   },
   'professions': {
-    getCount() {
+    async getCount() {
+      const db = await database();
       return db.profession.count();
     },
 
     async getEntries(language, skip, take) {
+      const db = await database();
       const professions = await db.profession.findMany({ skip, take, select: { id: true, updatedAt: true }});
 
       return Promise.all(professions.map((profession) => getEntryForUrl(
@@ -83,11 +91,13 @@ export const sitemaps: Record<string, Sitemap> = {
     }
   },
   'achievements': {
-    getCount() {
+    async getCount() {
+      const db = await database();
       return db.achievement.count();
     },
 
     async getEntries(language, skip, take) {
+      const db = await database();
       const achievements = await db.achievement.findMany({ skip, take, select: { id: true, updatedAt: true }});
 
       return Promise.all(achievements.map((achievement) => getEntryForUrl(
@@ -98,11 +108,13 @@ export const sitemaps: Record<string, Sitemap> = {
     }
   },
   'achievement-categories': {
-    getCount() {
+    async getCount() {
+      const db = await database();
       return db.achievementCategory.count();
     },
 
     async getEntries(language, skip, take) {
+      const db = await database();
       const achievementCategories = await db.achievementCategory.findMany({ skip, take, select: { id: true, updatedAt: true }});
 
       return Promise.all(achievementCategories.map((category) => getEntryForUrl(
@@ -113,44 +125,52 @@ export const sitemaps: Record<string, Sitemap> = {
     }
   },
   'builds': {
-    getCount() {
+    async getCount() {
+      const db = await database();
       return db.build.count();
     },
 
     async getEntries(language, skip, take) {
+      const db = await database();
       const builds = await db.build.findMany({ skip, take, select: { id: true, updatedAt: true }});
 
       return Promise.all(builds.map((build) => getEntryForUrl(language, `/build/${build.id}`, { lastmod: build.updatedAt })));
     }
   },
   'currencies': {
-    getCount() {
+    async getCount() {
+      const db = await database();
       return db.currency.count();
     },
 
     async getEntries(language, skip, take) {
+      const db = await database();
       const currencies = await db.currency.findMany({ skip, take, select: { id: true, updatedAt: true }});
 
       return Promise.all(currencies.map((currency) => getEntryForUrl(language, `/currency/${currency.id}`, { lastmod: currency.updatedAt })));
     }
   },
   'skins': {
-    getCount() {
+    async getCount() {
+      const db = await database();
       return db.skin.count();
     },
 
     async getEntries(language, skip, take) {
+      const db = await database();
       const skins = await db.skin.findMany({ skip, take, select: { id: true, updatedAt: true }});
 
       return Promise.all(skins.map((skin) => getEntryForUrl(language, `/skin/${skin.id}`, { lastmod: skin.updatedAt })));
     }
   },
   'minis': {
-    getCount() {
+    async getCount() {
+      const db = await database();
       return db.mini.count();
     },
 
     async getEntries(language, skip, take) {
+      const db = await database();
       const minis = await db.mini.findMany({ skip, take, select: { id: true, updatedAt: true }});
 
       return Promise.all(minis.map((mini) => getEntryForUrl(language, `/minis/${mini.id}`, { lastmod: mini.updatedAt })));

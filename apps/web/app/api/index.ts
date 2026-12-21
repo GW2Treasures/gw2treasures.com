@@ -1,6 +1,6 @@
 import { headers } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import type { Language } from '@gw2treasures/database';
 import { getLanguage } from '@/lib/translate';
 
@@ -53,6 +53,7 @@ export function publicApi<DynamicRouteSegments extends string = never, ResponseT
         );
       }
 
+      const db = await database();
       const application = await db.application.findUnique({ where: { apiKey }});
 
       if(!application) {

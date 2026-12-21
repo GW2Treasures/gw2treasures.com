@@ -6,7 +6,7 @@ import { SkinTable } from '@/components/Skin/SkinTable';
 import { cache } from '@/lib/cache';
 import { createMetadata } from '@/lib/metadata';
 import { pageView } from '@/lib/pageView';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { requiredScopes } from '../helper';
 
@@ -83,6 +83,7 @@ const skinSetNames = [
 ];
 
 const loadData = cache(async function loadData() {
+  const db = await database();
   const [skins, sets] = await Promise.all([
     db.skin.findMany({
       where: { id: { in: skinIds }},

@@ -1,6 +1,6 @@
 import type { Language } from '@gw2treasures/database';
 import DetailLayout from '@/components/Layout/DetailLayout';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import rarityClasses from '@/components/Layout/RarityColor.module.css';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { notFound } from 'next/navigation';
@@ -24,6 +24,7 @@ import { getLanguage } from '@/lib/translate';
 import type { Skin } from '@gw2api/types/data/skin';
 
 const getSkin = cache(async (id: number, language: Language) => {
+  const db = await database();
   const [skin, revision] = await Promise.all([
     db.skin.findUnique({
       where: { id },

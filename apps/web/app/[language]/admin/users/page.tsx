@@ -1,7 +1,7 @@
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { PageLayout } from '@/components/Layout/PageLayout';
 import { cache } from 'react';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { FormatDate } from '@/components/Format/FormatDate';
 import { createDataTable } from '@gw2treasures/ui/components/Table/DataTable';
 import { Icon } from '@gw2treasures/ui';
@@ -10,7 +10,8 @@ import { FlexRow } from '@gw2treasures/ui/components/Layout/FlexRow';
 import { ColumnSelect } from '@/components/Table/ColumnSelect';
 import { createMetadata } from '@/lib/metadata';
 
-const getUsers = cache(() => {
+const getUsers = cache(async () => {
+  const db = await database();
   return db.user.findMany({
     orderBy: { createdAt: 'asc' },
     include: {

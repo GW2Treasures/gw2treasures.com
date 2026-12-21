@@ -2,7 +2,7 @@ import { FormatNumber } from '@/components/Format/FormatNumber';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { PageLayout } from '@/components/Layout/PageLayout';
 import { Table } from '@gw2treasures/ui/components/Table/Table';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import type { ApiRequest } from '@gw2treasures/database';
 import { Fragment } from 'react';
 import styles from './page.module.css';
@@ -13,6 +13,7 @@ import { Tip } from '@gw2treasures/ui/components/Tip/Tip';
 import { createMetadata } from '@/lib/metadata';
 
 async function getData(hours: number) {
+  const db = await database();
   const now = new Date();
 
   const past = new Date();

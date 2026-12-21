@@ -1,4 +1,4 @@
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import type { Language } from '@gw2treasures/database';
 import { BuildTable } from './BuildTable';
 import { cache } from '@/lib/cache';
@@ -6,6 +6,7 @@ import { createMetadata } from '@/lib/metadata';
 import { getLanguage } from '@/lib/translate';
 
 const getBuilds = cache(async (language: Language) => {
+  const db = await database();
   const builds = await db.build.findMany({
     orderBy: { id: 'desc' },
     where: { id: { not: 0 }}

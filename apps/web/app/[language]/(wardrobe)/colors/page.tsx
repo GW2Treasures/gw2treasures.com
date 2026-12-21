@@ -2,7 +2,7 @@ import { ItemLink } from '@/components/Item/ItemLink';
 import { ItemList } from '@/components/ItemList/ItemList';
 import { linkProperties } from '@/lib/linkProperties';
 import { compareLocalizedName, localizedName } from '@/lib/localizedName';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import type { Language } from '@gw2treasures/database';
 import { unstable_cache } from 'next/cache';
 import { DyeColor } from '@/components/Color/DyeColor';
@@ -16,7 +16,8 @@ import { ColorAccountUnlockCell, requiredScopes } from '@/components/Color/unloc
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { createMetadata } from '@/lib/metadata';
 
-const getColors = unstable_cache((language: Language) => {
+const getColors = unstable_cache(async (language: Language) => {
+  const db = await database();
   return db.color.findMany({
     select: {
       id: true,

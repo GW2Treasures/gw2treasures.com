@@ -1,6 +1,6 @@
 'use server';
 
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 
 import { type Signed, verify } from './query';
 import deepmerge from 'deepmerge';
@@ -20,6 +20,7 @@ export interface ItemTableLoadOptions<Model extends QueryModel> {
 const defaultItemSort = [{ relevancy: 'desc' }, { id: 'asc' }];
 
 export async function loadItems<Model extends QueryModel>(query: Signed<ItemTableQuery<Model>>, options: ItemTableLoadOptions<Model>): LoadItemsResult {
+  const db = await database();
   const { where, mapToItem, model = 'item', orderBy: defaultOrderBy } = await verify(query);
   const orderBy = options.orderBy ? await verify(options.orderBy) : undefined;
   const { skip, take } = options;
@@ -61,6 +62,7 @@ export async function loadItems<Model extends QueryModel>(query: Signed<ItemTabl
 }
 
 export async function loadTotalItemCount<Model extends QueryModel>(query: Signed<ItemTableQuery<Model>>): Promise<number> {
+  const db = await database();
   const { where, model = 'item' } = await verify(query);
 
   switch(model) {

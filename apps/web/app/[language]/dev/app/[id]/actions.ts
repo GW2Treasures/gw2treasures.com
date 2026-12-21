@@ -1,12 +1,13 @@
 'use server';
 import { getUser } from '@/lib/getUser';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { redirect } from 'next/navigation';
 import { getLoginUrlWithReturnTo } from '@/lib/login-url';
 import { type FormState } from '@gw2treasures/ui/components/Form/Form';
 import { revalidatePath } from 'next/cache';
 
 export async function deleteApplication(id: string) {
+  const db = await database();
   const user = await getUser();
 
   if(!user) {
@@ -19,6 +20,7 @@ export async function deleteApplication(id: string) {
 }
 
 export async function saveApplication(id: string, prev: FormState, data: FormData): Promise<FormState> {
+  const db = await database();
   const user = await getUser();
 
   if(!user) {
@@ -41,6 +43,7 @@ export async function saveApplication(id: string, prev: FormState, data: FormDat
 }
 
 export async function updateOrigins(id: string, prev: FormState, data: FormData): Promise<FormState> {
+  const db = await database();
   const user = await getUser();
 
   if(!user) {

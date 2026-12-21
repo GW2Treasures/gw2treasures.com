@@ -2,7 +2,7 @@ import { ItemLink } from '@/components/Item/ItemLink';
 import { ItemList } from '@/components/ItemList/ItemList';
 import { linkProperties } from '@/lib/linkProperties';
 import { compareLocalizedName, localizedName } from '@/lib/localizedName';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import type { Language } from '@gw2treasures/database';
 import { createDataTable } from '@gw2treasures/ui/components/Table/DataTable';
 import { Description } from '@/components/Layout/Description';
@@ -19,7 +19,8 @@ import { Tip } from '@gw2treasures/ui/components/Tip/Tip';
 import { FormatNumber } from '@/components/Format/FormatNumber';
 import { createMetadata } from '@/lib/metadata';
 
-const getOutfits = cache((language: Language) => {
+const getOutfits = cache(async (language: Language) => {
+  const db = await database();
   return db.outfit.findMany({
     select: {
       id: true,

@@ -5,12 +5,13 @@ import { SkillLink } from '@/components/Skill/SkillLink';
 import { cache } from '@/lib/cache';
 import { linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import { createMetadata } from '@/lib/metadata';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import type { Language } from '@gw2treasures/database';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 
 const getSkills = cache(async (language: Language) => {
+  const db = await database();
   const [recentlyAdded, recentlyUpdated] = await Promise.all([
     db.skill.findMany({
       select: { ...linkPropertiesWithoutRarity, createdAt: true },

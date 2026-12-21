@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import type { Language } from '@gw2treasures/database';
 import { NextResponse } from 'next/server';
 import { createTooltip } from '@/components/Trait/TraitTooltip';
@@ -8,7 +8,8 @@ import type { RouteHandler } from '@/lib/next';
 import type { Trait } from '@gw2api/types/data/trait';
 import { getLanguage } from '@/lib/translate';
 
-const getTraitRevision = cache((id: number, language: Language, revisionId?: string) => {
+const getTraitRevision = cache(async (id: number, language: Language, revisionId?: string) => {
+  const db = await database();
   return revisionId
     ? db.revision.findFirst({ where: { id: revisionId, entity: 'Trait' }})
     : db.revision.findFirst({ where: { [`currentTrait_${language}`]: { id }}});

@@ -1,6 +1,6 @@
 import { Table } from '@gw2treasures/ui/components/Table/Table';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { FormatDate } from '@/components/Format/FormatDate';
 import { FormatNumber } from '@/components/Format/FormatNumber';
 import { PageLayout } from '@/components/Layout/PageLayout';
@@ -10,6 +10,7 @@ import { cache } from '@/lib/cache';
 import { createMetadata } from '@/lib/metadata';
 
 const getJobs = cache(async () => {
+  const db = await database();
   const now = new Date();
 
   const [active, scheduled, finished] = await Promise.all([

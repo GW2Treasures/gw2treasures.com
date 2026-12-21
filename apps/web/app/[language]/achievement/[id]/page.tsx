@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { getIconUrl } from '@/lib/getIconUrl';
 import { parseIcon } from '@/lib/parseIcon';
 import { stripGw2Markup } from '@gw2/markup-strip';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { jwtVerify } from 'jose';
 import { signingKey } from '@/components/ItemTable/signingKey';
 import type { AchievementProgressSnapshot } from '@/components/Achievement/share/types';
@@ -28,6 +28,7 @@ export default async function AchievementPage({ params, searchParams }: Achievem
 }
 
 export const generateMetadata = createMetadata<AchievementPageProps>(async ({ params }) => {
+  const db = await database();
   const language = await getLanguage();
   const { id: idParam } = await params;
   const achievementId = Number(idParam);

@@ -2,7 +2,7 @@ import { Trans } from '@/components/I18n/Trans';
 import homeNodes from '@gw2treasures/static-data/nodes/index';
 import { createDataTable } from '@gw2treasures/ui/components/Table/DataTable';
 import { linkProperties } from '@/lib/linkProperties';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { ItemLink } from '@/components/Item/ItemLink';
 import { ColumnSelect } from '@/components/Table/ColumnSelect';
 import { groupById } from '@gw2treasures/helper/group-by';
@@ -21,6 +21,7 @@ import { createMetadata } from '@/lib/metadata';
 
 const getItems = cache(
   async (ids: number[]) => {
+    const db = await database();
     const items = await db.item.findMany({
       where: { id: { in: ids }},
       select: {

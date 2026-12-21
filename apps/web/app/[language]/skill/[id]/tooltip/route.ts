@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import type { Language } from '@gw2treasures/database';
 import { NextResponse } from 'next/server';
 import { createTooltip } from '@/components/Skill/SkillTooltip';
@@ -8,7 +8,8 @@ import type { RouteHandler } from '@/lib/next';
 import type { Skill } from '@gw2api/types/data/skill';
 import { getLanguage } from '@/lib/translate';
 
-const getSkillRevision = cache((id: number, language: Language, revisionId?: string) => {
+const getSkillRevision = cache(async (id: number, language: Language, revisionId?: string) => {
+  const db = await database();
   return revisionId
     ? db.revision.findFirst({ where: { id: revisionId, entity: 'Skill' }})
     : db.revision.findFirst({ where: { [`currentSkill_${language}`]: { id }}});

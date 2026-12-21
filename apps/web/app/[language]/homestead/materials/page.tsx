@@ -6,7 +6,7 @@ import { PageView } from '@/components/PageView/PageView';
 import { ColumnSelect } from '@/components/Table/ColumnSelect';
 import { cache } from '@/lib/cache';
 import { linkProperties } from '@/lib/linkProperties';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { groupById } from '@gw2treasures/helper/group-by';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { createDataTable } from '@gw2treasures/ui/components/Table/DataTable';
@@ -29,6 +29,7 @@ import { createMetadata } from '@/lib/metadata';
 
 const getItems = cache(
   async (ids: number[]) => {
+    const db = await database();
     const items = await db.item.findMany({
       where: { id: { in: ids }},
       select: {

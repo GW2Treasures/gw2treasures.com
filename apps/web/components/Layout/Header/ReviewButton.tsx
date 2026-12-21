@@ -1,5 +1,5 @@
 import { cache } from '@/lib/cache';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import type { Language, ReviewQueue } from '@gw2treasures/database';
 import { groupByUnique } from '@gw2treasures/helper/group-by';
 import { Icon } from '@gw2treasures/ui';
@@ -13,6 +13,7 @@ import { Trans } from '@/components/I18n/Trans';
 
 const getOpenReviews = cache(
   async () => {
+    const db = await database();
     const data = await db.review.groupBy({
       by: ['queue'],
       where: { state: 'Open' },

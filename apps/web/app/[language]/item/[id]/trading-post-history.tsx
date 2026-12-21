@@ -1,4 +1,4 @@
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { Suspense, type FC, lazy } from 'react';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { Icon } from '@gw2treasures/ui';
@@ -23,6 +23,7 @@ export const TradingPostHistory: FC<TradingPostHistoryProps> = ({ itemId, vendor
 const TradingPostHistoryClientLazy = lazy(() => import('./trading-post-history.client').then(({ TradingPostHistoryClient }) => ({ default: TradingPostHistoryClient })));
 
 export const TradingPostHistoryAsync: FC<TradingPostHistoryProps> = async ({ itemId, vendorValue }) => {
+  const db = await database();
   const history = await db.tradingPostHistory.findMany({
     where: { itemId },
     orderBy: { time: 'asc' },

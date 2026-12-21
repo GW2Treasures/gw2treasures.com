@@ -1,11 +1,12 @@
 import { RecipeTable } from '../Recipe/RecipeTable';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import 'server-only';
 import { linkProperties, linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import { cache } from '@/lib/cache';
 import type { FC } from 'react';
 
 const getIngredientForCurrency = cache(async (currencyId: number) => {
+  const db = await database();
   const recipes = await db.recipe.findMany({
     where: { ingredients: { some: { currencyId }}},
     select: {

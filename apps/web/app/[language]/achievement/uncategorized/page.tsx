@@ -1,4 +1,4 @@
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { AchievementLink } from '@/components/Achievement/AchievementLink';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { AchievementPoints } from '@/components/Achievement/AchievementPoints';
@@ -14,6 +14,7 @@ import { achievementTableInclude } from '@/components/Achievement/AchievementTab
 import { AchievementRewardItems, AchievementRewardTitles } from '@/components/Achievement/AchievementRewards';
 
 const getUncategorizedAchievements = cache(async () => {
+  const db = await database();
   const achievements = await db.achievement.findMany({
     where: { achievementCategoryId: null },
     include: achievementTableInclude,

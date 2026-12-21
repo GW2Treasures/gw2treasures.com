@@ -5,7 +5,7 @@ import { HeroLayout } from '@/components/Layout/HeroLayout';
 import { ResetTimer } from '@/components/Reset/ResetTimer';
 import { cache } from '@/lib/cache';
 import { linkProperties } from '@/lib/linkProperties';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { groupById } from '@gw2treasures/helper/group-by';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { createDataTable } from '@gw2treasures/ui/components/Table/DataTable';
@@ -40,6 +40,7 @@ const data = [
 const achievementCategoryId = 473; // Gnashbash "Birthday" Celebration
 
 const loadItems = cache(async function loadItems() {
+  const db = await database();
   const itemIds = data.flatMap(({ itemId, materialId }) => materialId ? [itemId, materialId] : itemId);
 
   const items = await db.item.findMany({
@@ -65,6 +66,7 @@ const loadItems = cache(async function loadItems() {
 // }, ['evon-gnashblades-birthday-objective'], { revalidate: 60 * 60 * 24 });
 
 const loadAchievements = cache(async function loadAchievements() {
+  const db = await database();
   const achievements = await db.achievement.findMany({
     where: { achievementCategoryId },
     include: achievementTableInclude,

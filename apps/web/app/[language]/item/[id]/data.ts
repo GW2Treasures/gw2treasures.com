@@ -1,11 +1,12 @@
 import type { Language } from '@gw2treasures/database';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { linkProperties, linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import { cache } from '@/lib/cache';
 import type { Item } from '@gw2api/types/data/item';
 import { achievementTableRelation } from '@/components/Achievement/AchievementTable.data';
 
-export const getItem = cache((id: number, language: Language) => {
+export const getItem = cache(async (id: number, language: Language) => {
+  const db = await database();
   return db.item.findUnique({
     where: { id },
     include: {
@@ -36,6 +37,7 @@ export const getItem = cache((id: number, language: Language) => {
 }, ['item'], { revalidate: 60 });
 
 export const getRevision = cache(async (id: number, language: Language, revisionId?: string) => {
+  const db = await database();
   const revision = revisionId
     ? await db.revision.findUnique({ where: { id: revisionId }})
     : await db.revision.findFirst({ where: { [`currentItem_${language}`]: { id }}});

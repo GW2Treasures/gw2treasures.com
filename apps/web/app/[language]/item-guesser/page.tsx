@@ -1,9 +1,10 @@
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { ItemGuesserGame } from './game';
 import { notFound } from 'next/navigation';
 import { createMetadata } from '@/lib/metadata';
 
 export default async function ItemGuesserPage() {
+  const db = await database();
   const count = await db.item.count({ where: { removedFromApi: false }});
   const item = await db.item.findFirst({
     take: 1,

@@ -6,7 +6,7 @@ import { HeroLayout } from '@/components/Layout/HeroLayout';
 import { ColumnSelect } from '@/components/Table/ColumnSelect';
 import { cache } from '@/lib/cache';
 import { compareLocalizedName } from '@/lib/localizedName';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { Scope } from '@gw2me/client';
 import { currencyCategoryById } from '@gw2treasures/static-data/currencies/categories';
@@ -18,10 +18,13 @@ import { createMetadata } from '@/lib/metadata';
 const requiredScopes = [Scope.GW2_Wallet];
 
 const getCurrencies = cache(
-  () => db.currency.findMany({
-    orderBy: { order: 'asc' },
-    include: { icon: true },
-  }),
+  async () => {
+    const db = await database();
+    return db.currency.findMany({
+      orderBy: { order: 'asc' },
+      include: { icon: true },
+    });
+  },
   ['currencies'],
   { revalidate: 60 }
 );

@@ -1,6 +1,6 @@
 import { redirect, unstable_rethrow as rethrow } from 'next/navigation';
 import { NextRequest, userAgent } from 'next/server';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { authCookie } from '@/lib/auth/cookie';
 import { expiresAtFromExpiresIn } from '@/lib/expiresAtFromExpiresIn';
 import { getUser } from '@/lib/getUser';
@@ -10,6 +10,7 @@ import { absoluteUrl } from '@/lib/url';
 import { getReturnToUrl } from '@/lib/login-url';
 
 export async function GET(request: NextRequest) {
+  const db = await database();
   try {
     const gw2me = await getGw2MeClient();
 

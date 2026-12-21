@@ -1,4 +1,4 @@
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import type { Prisma, Rarity } from '@gw2treasures/database';
 import { isDefined, isTruthy } from '@gw2treasures/helper/is';
 import { cache } from '@/lib/cache';
@@ -61,6 +61,7 @@ function nameQuery(terms: string[]): LocalizedNameInput[] {
 }
 
 export const searchAchievements = cache(async (terms: string[]) => {
+  const db = await database();
   const nameQueries = nameQuery(terms);
 
   const [achievements, achievementCategories, achievementGroups] = await Promise.all([
@@ -85,6 +86,7 @@ export const searchAchievements = cache(async (terms: string[]) => {
 }, ['search', 'search-achievements'], { revalidate: 60 });
 
 export const searchCurrencies = cache(async (terms: string[]) => {
+  const db = await database();
   // don't show anything for empty search
   if(terms.length === 0) {
     return [];
@@ -113,6 +115,7 @@ export type ItemFilters = {
 };
 
 export const searchItems = cache(async (terms: string[], chatCodes: DecodedChatlink[], filter?: ItemFilters) => {
+  const db = await database();
   const nameQueries = nameQuery(terms);
 
   const itemChatlinks = chatCodes.filter(isChatlinkWithType(ChatlinkType.Item));
@@ -172,7 +175,8 @@ export const searchItems = cache(async (terms: string[], chatCodes: DecodedChatl
   return [...exactNameMatches, ...termMatches];
 }, ['search', 'search-items'], { revalidate: 60 });
 
-export const searchSkills = cache((terms: string[], chatCodes: DecodedChatlink[]) => {
+export const searchSkills = cache(async (terms: string[], chatCodes: DecodedChatlink[]) => {
+  const db = await database();
   const nameQueries = nameQuery(terms);
   const skillChatlinks = chatCodes.filter(isChatlinkWithType(ChatlinkType.Skill));
   const skillIdsInChatlinks = skillChatlinks.map(({ data: id }) => id);
@@ -186,6 +190,7 @@ export const searchSkills = cache((terms: string[], chatCodes: DecodedChatlink[]
 }, ['search', 'search-skills'], { revalidate: 60 });
 
 export const searchTraits = cache(async (terms: string[], chatCodes: DecodedChatlink[]) => {
+  const db = await database();
   // don't show anything for empty search
   if(terms.length === 0) {
     return [];
@@ -203,6 +208,7 @@ export const searchTraits = cache(async (terms: string[], chatCodes: DecodedChat
 }, ['search', 'search-traits'], { revalidate: 60 });
 
 export const searchProfession = cache(async (terms: string[], chatCodes: DecodedChatlink[]) => {
+  const db = await database();
   // don't show anything for empty search
   if(terms.length === 0) {
     return [];
@@ -221,6 +227,7 @@ export const searchProfession = cache(async (terms: string[], chatCodes: Decoded
 }, ['search', 'search-professions'], { revalidate: 60 });
 
 export const searchSkins = cache(async (terms: string[], chatCodes: DecodedChatlink[]) => {
+  const db = await database();
   const nameQueries = nameQuery(terms);
   const itemChatlinks = chatCodes.filter(isChatlinkWithType(ChatlinkType.Item));
   const skinChatlinks = chatCodes.filter(isChatlinkWithType(ChatlinkType.Wardrobe));
@@ -270,7 +277,8 @@ export const searchSkins = cache(async (terms: string[], chatCodes: DecodedChatl
   return [...exactNameMatches, ...termMatches];
 }, ['search', 'search-skins'], { revalidate: 60 });
 
-export const searchBuilds = cache((terms: string[]) => {
+export const searchBuilds = cache(async (terms: string[]) => {
+  const db = await database();
   return db.build.findMany({
     where: { OR: terms.map((term) => ({ id: Number(term) })) },
     take: 5,

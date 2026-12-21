@@ -1,7 +1,7 @@
 import { getLinkProperties, linkProperties } from '@/lib/linkProperties';
 import { localizedName, type LocalizedEntity } from '@/lib/localizedName';
 import { parseIcon } from '@/lib/parseIcon';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getTranslate, type TranslationId } from '@/lib/translate';
 import type { WithIcon } from '@/lib/with';
 import { ChatlinkType, encodeChatlink } from '@gw2/chatlink';
@@ -27,6 +27,7 @@ export const ItemTooltip: FC<ItemTooltipProps> = async ({ item, language, hideTi
 };
 
 export async function createTooltip(item: Gw2Api.Item, language: Language): Promise<ItemTooltip> {
+  const db = await database();
   const t = await getTranslate(language);
 
   type CurrentRevision = { [key in `current_${typeof language}`]: Revision };

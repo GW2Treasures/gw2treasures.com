@@ -3,7 +3,7 @@ import 'server-only';
 import type { FC } from 'react';
 import { linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import { parseIcon } from '@/lib/parseIcon';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import type { SkillFact, SkillFactTraited } from '@gw2api/types/data/skill';
 import type { Trait } from '@gw2api/types/data/trait';
 import type { Language } from '@gw2treasures/database';
@@ -38,6 +38,7 @@ export interface TraitTooltip {
 }
 
 export async function createTooltip(trait: Trait, language: Language): Promise<TraitTooltip> {
+  const db = await database();
   const icon = parseIcon(trait.icon);
 
   const affectedByTraits = groupById(await db.trait.findMany({

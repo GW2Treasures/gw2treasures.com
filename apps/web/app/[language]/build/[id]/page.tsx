@@ -1,6 +1,6 @@
 import type { Language } from '@gw2treasures/database';
 import DetailLayout from '@/components/Layout/DetailLayout';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { FormatDate } from '@/components/Format/FormatDate';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { ItemList } from '@/components/ItemList/ItemList';
@@ -33,6 +33,7 @@ function timed<Args extends unknown[], Out>(callback: (...args: Args) => Promise
 }
 
 const getBuild = cache(timed(async function getBuild(buildId: number) {
+  const db = await database();
   const build = await db.build.findUnique({
     where: { id: buildId },
   });
@@ -44,7 +45,8 @@ const getBuild = cache(timed(async function getBuild(buildId: number) {
   return build;
 }), ['build'], { revalidate: 600 });
 
-const getUpdatedItems = cache(timed(function getUpdatedItems(buildId: number, language: Language) {
+const getUpdatedItems = cache(timed(async function getUpdatedItems(buildId: number, language: Language) {
+  const db = await database();
   // return db.item.findMany({
   //   where: { history: { some: { revision: { buildId, type: 'Update', language, entity: 'Item' }}}},
   //   include: { icon: true },
@@ -58,7 +60,8 @@ const getUpdatedItems = cache(timed(function getUpdatedItems(buildId: number, la
   });
 }), ['build-updated-items'], { revalidate: 600 });
 
-const getUpdatedSkills = cache(timed(function getUpdatedSkills(buildId: number, language: Language) {
+const getUpdatedSkills = cache(timed(async function getUpdatedSkills(buildId: number, language: Language) {
+  const db = await database();
   return db.skill.findMany({
     where: { history: { some: { revision: { buildId, type: 'Update', language }}}},
     include: {

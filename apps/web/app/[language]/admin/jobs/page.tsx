@@ -3,7 +3,7 @@ import { PageLayout } from '@/components/Layout/PageLayout';
 import { TextInput } from '@gw2treasures/ui/components/Form/TextInput';
 import { Label } from '@gw2treasures/ui/components/Form/Label';
 import { FlexRow } from '@gw2treasures/ui/components/Layout/FlexRow';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import type { Prisma } from '@gw2treasures/database';
 import { getUser } from '@/lib/getUser';
 import { Form, type FormState } from '@gw2treasures/ui/components/Form/Form';
@@ -32,6 +32,7 @@ export default async function AdminQueueJobPage() {
 
 async function submit(_: FormState, payload: FormData): Promise<FormState> {
   'use server';
+  const db = await database();
 
   const user = await getUser();
   if(!user || !user.roles.includes('Admin')) {

@@ -1,7 +1,7 @@
 'use server';
 
 import { getUser } from '@/lib/getUser';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { ReviewState } from '@gw2treasures/database';
 import { redirect, unstable_rethrow as rethrow } from 'next/navigation';
 import { getRandomReviewId } from '../../random';
@@ -38,6 +38,7 @@ export async function submit(id: string, _: FormState, formData: FormData): Prom
 }
 
 export async function approve(id: string): Promise<never> {
+  const db = await database();
   const { user, review } = await getUserAndReview(id);
   const { recipeId, outputItemId, outputCountMin, outputCountMax, ingredients } = review.changes as unknown as SubmitEditMysticForgeOrder;
 
@@ -76,6 +77,7 @@ export async function approve(id: string): Promise<never> {
 
 
 export async function reject(id: string): Promise<never> {
+  const db = await database();
   const { user } = await getUserAndReview(id);
 
   await db.review.update({
@@ -91,6 +93,7 @@ export async function reject(id: string): Promise<never> {
 
 
 async function getUserAndReview(id: string) {
+  const db = await database();
   const [user, review] = await Promise.all([
     getUser(),
     db.review.findUnique({ where: { id }})

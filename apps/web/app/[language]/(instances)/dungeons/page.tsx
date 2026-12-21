@@ -7,7 +7,7 @@ import { ColumnSelect } from '@/components/Table/ColumnSelect';
 import { cache } from '@/lib/cache';
 import { linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import { parseIcon } from '@/lib/parseIcon';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { dungeons } from '@gw2treasures/static-data/dungeons/index';
 import { FlexRow } from '@gw2treasures/ui/components/Layout/FlexRow';
@@ -27,7 +27,10 @@ import { createMetadata } from '@/lib/metadata';
 const ACHIEVEMENT_DUNGEON_FREQUENTER_ID = 2963;
 
 const getDungeonFrequenter = cache(
-  () => db.achievement.findUnique({ where: { id: ACHIEVEMENT_DUNGEON_FREQUENTER_ID }, select: linkPropertiesWithoutRarity }),
+  async () => {
+    const db = await database();
+    return db.achievement.findUnique({ where: { id: ACHIEVEMENT_DUNGEON_FREQUENTER_ID }, select: linkPropertiesWithoutRarity });
+  },
   ['dungeons-frequenter'], { revalidate: 60 * 60 }
 );
 
@@ -35,7 +38,10 @@ const CURRENCY_COINS_ID = 1;
 const CURRENCY_TALES_OF_DUNGEON_DELVING_ID = 69;
 
 const getCurrencies = cache(
-  () => db.currency.findMany({ where: { id: { in: [CURRENCY_COINS_ID, CURRENCY_TALES_OF_DUNGEON_DELVING_ID] }}, select: linkPropertiesWithoutRarity }),
+  async () => {
+    const db = await database();
+    return db.currency.findMany({ where: { id: { in: [CURRENCY_COINS_ID, CURRENCY_TALES_OF_DUNGEON_DELVING_ID] }}, select: linkPropertiesWithoutRarity });
+  },
   ['dungeons-currencies'], { revalidate: 60 * 60 }
 );
 

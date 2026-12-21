@@ -1,7 +1,7 @@
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { PageLayout } from '@/components/Layout/PageLayout';
 import { cache } from 'react';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { FormatDate } from '@/components/Format/FormatDate';
 import Link from 'next/link';
 import { createDataTable } from '@gw2treasures/ui/components/Table/DataTable';
@@ -9,7 +9,8 @@ import { getReviewUrlKeyFromQueue } from '@/lib/review-url';
 import { ensureUserIsAdmin } from '../admin';
 import { createMetadata } from '@/lib/metadata';
 
-const getReviews = cache(() => {
+const getReviews = cache(async () => {
+  const db = await database();
   return db.review.findMany({
     include: {
       requester: { select: { name: true }},

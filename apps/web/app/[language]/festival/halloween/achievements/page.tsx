@@ -5,7 +5,7 @@ import { Description } from '@/components/Layout/Description';
 import { PageLayout } from '@/components/Layout/PageLayout';
 import { cache } from '@/lib/cache';
 import { achievementTableInclude } from '@/components/Achievement/AchievementTable.data';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import type { AchievementFlags } from '@gw2api/types/data/achievement';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { requiredScopes } from '../helper';
@@ -32,6 +32,7 @@ const achievementCategoryIds: number[] = [
 const dailyFlags: AchievementFlags[] = ['Daily', 'Weekly', 'Monthly'];
 
 const loadData = cache(async function loadData() {
+  const db = await database();
   const [allAchievements] = await Promise.all([
     db.achievement.findMany({
       where: {

@@ -2,7 +2,7 @@ import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { PageLayout } from '@/components/Layout/PageLayout';
 import { Table } from '@gw2treasures/ui/components/Table/Table';
 import { cache } from 'react';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { ensureUserIsAdmin } from '../admin';
 import { Chart } from '@/components/Chart/Chart';
 import { Switch } from '@gw2treasures/ui/components/Form/Switch';
@@ -12,6 +12,7 @@ type Interval = 'hour' | 'day';
 type Days = '7' | '30';
 
 const getViews = cache(async function getViews(interval: Interval, days: Days) {
+  const db = await database();
   const daysAgo = new Date();
   daysAgo.setDate(daysAgo.getDate() - Number(days));
 

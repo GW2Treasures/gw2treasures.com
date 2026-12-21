@@ -8,7 +8,7 @@ import { SkillLink } from '@/components/Skill/SkillLink';
 import { SkinLink } from '@/components/Skin/SkinLink';
 import { linkProperties, linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import { createMetadata } from '@/lib/metadata';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { LinkButton } from '@gw2treasures/ui/components/Form/Button';
 import { CopyButton } from '@gw2treasures/ui/components/Form/Buttons/CopyButton';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
@@ -18,6 +18,7 @@ const after = new Date('2023-01-01T00:00:00.000Z');
 const afterAchievements = new Date('2024-03-28T00:00:00.000Z');
 
 export default async function LyeRemovedFromApi() {
+  const db = await database();
   const [removedItems, removedAchievements, items, skins, achievements, skills] = await Promise.all([
     db.item.count({ where: { removedFromApi: true }}),
     db.achievement.count({ where: { removedFromApi: true }}),

@@ -1,9 +1,10 @@
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getAuthCookieSettings, SessionCookieName } from '@/lib/auth/cookie';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 
 export async function POST() {
+  const db = await database();
   const cookieStore = await cookies();
 
   if(!cookieStore.has(SessionCookieName)) {

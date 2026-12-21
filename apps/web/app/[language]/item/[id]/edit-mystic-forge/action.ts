@@ -1,7 +1,7 @@
 'use server';
 
 import { getUser } from '@/lib/getUser';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { ReviewQueue, ReviewState } from '@gw2treasures/database';
 import { isUndefined } from '@gw2treasures/helper/is';
 import { revalidateTag } from 'next/cache';
@@ -29,6 +29,7 @@ export interface SubmitEditMysticForgeOrder extends SubmitEditMysticForgeRequest
 }
 
 export async function submitEditMysticForge(_: unknown, data: SubmitEditMysticForgeRequest): Promise<{ error: string, success?: never } | { error?: never, success: true }> {
+  const db = await database();
   const user = await getUser();
 
   if(!user) {

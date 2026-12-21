@@ -1,7 +1,7 @@
 import { Trans } from '@/components/I18n/Trans';
 import { createDataTable } from '@gw2treasures/ui/components/Table/DataTable';
 import { linkProperties } from '@/lib/linkProperties';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { ItemLink } from '@/components/Item/ItemLink';
 import { cache } from '@/lib/cache';
 import { Gw2AccountBodyCells, Gw2AccountHeaderCells } from '@/components/Gw2Api/Gw2AccountTableCells';
@@ -19,6 +19,7 @@ import { Scope } from '@gw2me/client';
 import { createMetadata } from '@/lib/metadata';
 
 const getGlyphs = cache(async () => {
+  const db = await database();
   const glyphs = await db.homesteadGlyph.findMany({
     include: { item: { select: linkProperties }},
     distinct: ['itemIdRaw']

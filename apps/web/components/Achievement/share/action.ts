@@ -2,7 +2,7 @@
 
 import { fetchAccessTokens, fetchAccounts } from '@/components/Gw2Api/fetch-accounts-action';
 import { getUser } from '@/lib/getUser';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { absoluteUrl } from '@/lib/url';
 import { fetchGw2Api } from '@gw2api/fetch';
 import { Scope } from '@gw2me/client';
@@ -11,6 +11,7 @@ import { SignJWT } from 'jose';
 import { signingKey } from '@/components/ItemTable/signingKey';
 
 export async function createAchievementSnapshotUrl(achievementId: number) {
+  const db = await database();
   const user = await getUser();
 
   if(!user) {

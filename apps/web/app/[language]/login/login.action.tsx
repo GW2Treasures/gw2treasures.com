@@ -3,7 +3,7 @@
 import { expiresAtFromExpiresIn } from '@/lib/expiresAtFromExpiresIn';
 import { getGw2MeClient } from '@/lib/gw2me';
 import { isValidReturnToUrl } from '@/lib/login-url';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { absoluteUrl } from '@/lib/url';
 import { Scope } from '@gw2me/client';
 import { generatePKCEPair, type PKCEChallenge } from '@gw2me/client/pkce';
@@ -42,6 +42,7 @@ interface AuthRequest {
 }
 
 export async function prepareAuthRequest(returnTo?: string): Promise<AuthRequest> {
+  const db = await database();
   const pkce = await generatePKCEPair();
   const state = await randomBytes(16).toString('base64url');
 

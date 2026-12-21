@@ -15,7 +15,7 @@ import { linkProperties } from '@/lib/linkProperties';
 import { compareLocalizedName } from '@/lib/localizedName';
 import { createMetadata } from '@/lib/metadata';
 import { pageView } from '@/lib/pageView';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { absoluteUrl } from '@/lib/url';
 import { groupById } from '@gw2treasures/helper/group-by';
@@ -67,6 +67,7 @@ const madKingSaysEmotes = [
 type MadKingEmote = typeof madKingSaysEmotes[number];
 
 const loadData = cache(async function loadData() {
+  const db = await database();
   const [items] = await Promise.all([
     db.item.findMany({
       where: { id: { in: itemIds }},

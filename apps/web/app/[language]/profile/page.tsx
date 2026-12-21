@@ -3,7 +3,7 @@ import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { HeroLayout } from '@/components/Layout/HeroLayout';
 import { Table } from '@gw2treasures/ui/components/Table/Table';
 import { getUser } from '@/lib/getUser';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { redirect } from 'next/navigation';
 import { Suspense, cache } from 'react';
 import { Accounts } from './accounts';
@@ -15,6 +15,7 @@ import { pageView } from '@/lib/pageView';
 import { createMetadata } from '@/lib/metadata';
 
 const getUserData = cache(async () => {
+  const db = await database();
   const userSession = await getUser();
 
   if(!userSession) {
@@ -88,6 +89,7 @@ export const generateMetadata = createMetadata(async () => {
 
 async function revokeAllSessions() {
   'use server';
+  const db = await database();
 
   const user = await getUser();
 

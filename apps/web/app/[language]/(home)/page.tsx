@@ -7,7 +7,7 @@ import { HeroLayout } from '@/components/Layout/HeroLayout';
 import { SkeletonLink } from '@/components/Link/SkeletonLink';
 import { Fragment, Suspense, type ComponentType, type ReactNode } from 'react';
 import { Icon } from '@gw2treasures/ui';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import styles from './page.module.css';
 import Link from 'next/link';
 import { FormatNumber } from '@/components/Format/FormatNumber';
@@ -89,7 +89,10 @@ function ListFallback({ size }: { size: number }) {
 }
 
 const getNewItems = cache(
-  () => db.item.findMany({ take: 24, include: { icon: true }, orderBy: { createdAt: 'desc' }}),
+  async () => {
+    const db = await database();
+    return db.item.findMany({ take: 24, include: { icon: true }, orderBy: { createdAt: 'desc' }});
+  },
   ['home-items-new'],
   { revalidate: 60 }
 );
@@ -105,7 +108,10 @@ async function NewItems() {
 }
 
 const getNewAchievements = cache(
-  () => db.achievement.findMany({ take: 24, include: { icon: true }, orderBy: { createdAt: 'desc' }}),
+  async () => {
+    const db = await database();
+    return db.achievement.findMany({ take: 24, include: { icon: true }, orderBy: { createdAt: 'desc' }});
+  },
   ['home-achievements-new'],
   { revalidate: 60 }
 );
@@ -121,6 +127,7 @@ async function NewAchievements() {
 }
 
 const getDbStats = cache(async() => {
+  const db = await database();
   const [items, achievements, skills, skins] = await Promise.all([
     db.item.count(),
     db.achievement.count(),

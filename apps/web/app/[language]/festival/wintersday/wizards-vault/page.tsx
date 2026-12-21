@@ -2,7 +2,7 @@ import { Gw2Accounts } from '@/components/Gw2Api/Gw2Accounts';
 import { Trans } from '@/components/I18n/Trans';
 import { PageLayout } from '@/components/Layout/PageLayout';
 import { cache } from '@/lib/cache';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { requiredScopes } from '../helper';
 import { pageView } from '@/lib/pageView';
 import Link from 'next/link';
@@ -21,6 +21,7 @@ const objectiveIds: number[] = [
 ];
 
 const loadData = cache(async function loadData() {
+  const db = await database();
   const [objectives] = await Promise.all([
     db.wizardsVaultObjective.findMany({
       where: { id: { in: objectiveIds }}

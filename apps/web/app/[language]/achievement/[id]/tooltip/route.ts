@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import type { Language } from '@gw2treasures/database';
 import { NextResponse } from 'next/server';
 import { createTooltip } from '@/components/Achievement/AchievementTooltip';
@@ -8,7 +8,8 @@ import type { RouteHandler } from '@/lib/next';
 import { getLanguage } from '@/lib/translate';
 import type { Achievement } from '@gw2api/types/data/achievement';
 
-const getAchievementRevision = cache((id: number, language: Language, revisionId?: string) => {
+const getAchievementRevision = cache(async (id: number, language: Language, revisionId?: string) => {
+  const db = await database();
   return revisionId
     ? db.revision.findFirst({ where: { id: revisionId, entity: 'Achievement' }})
     : db.revision.findFirst({ where: { [`currentAchievement_${language}`]: { id }}});

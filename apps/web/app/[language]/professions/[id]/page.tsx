@@ -14,7 +14,7 @@ import { linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import { localizedName } from '@/lib/localizedName';
 import { createMetadata } from '@/lib/metadata';
 import { pageView } from '@/lib/pageView';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getLanguage, translate } from '@/lib/translate';
 import { ChatlinkType, encodeChatlink } from '@gw2/chatlink';
 import type { Profession } from '@gw2api/types/data/profession';
@@ -32,6 +32,7 @@ import { notFound } from 'next/navigation';
 import { Fragment } from 'react';
 
 const getProfession = cache(async (id: string) => {
+  const db = await database();
   const profession = await db.profession.findUnique({
     where: { id },
     include: {
@@ -56,6 +57,7 @@ const getProfession = cache(async (id: string) => {
 }, ['profession'], { revalidate: 60 });
 
 const getRevision = cache(async (id: string, language: Language, revisionId?: string) => {
+  const db = await database();
   const revision = revisionId
     ? await db.revision.findUnique({ where: { id: revisionId }})
     : await db.revision.findFirst({ where: { [`currentProfession_${language}`]: { id }}});

@@ -1,11 +1,12 @@
 import { Badge } from '@/components/Badge/Badge';
 import { Trans } from '@/components/I18n/Trans';
 import { cache } from '@/lib/cache';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { Suspense, type FC } from 'react';
 
 
 const getWizardsVaultSeasonStartDate = cache(async function getWizardsVaultSeasonStartDate(): Promise<Date | undefined> {
+  const db = await database();
   const now = new Date();
   const season = await db.wizardsVaultSeason.findFirst({
     where: { start: { lte: now }, end: { gt: now }},

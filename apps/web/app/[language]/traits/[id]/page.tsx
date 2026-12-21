@@ -12,7 +12,7 @@ import { getIconUrl } from '@/lib/getIconUrl';
 import { linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import { localizedName, selectLocalizedProp, type LocalizedEntity } from '@/lib/localizedName';
 import { createMetadata } from '@/lib/metadata';
-import { db } from '@/lib/prisma';
+import { database } from '@/lib/database';
 import { getLanguage } from '@/lib/translate';
 import { stripGw2Markup } from '@gw2/markup-strip';
 import type { Profession } from '@gw2api/types/data/profession';
@@ -24,6 +24,7 @@ import { notFound } from 'next/navigation';
 export type TraitPageProps = PageProps<'/[language]/traits/[id]'>;
 
 const getTrait = cache(async (id: number, language: Language) => {
+  const db = await database();
   const [trait] = await Promise.all([
     db.trait.findUnique({
       where: { id },

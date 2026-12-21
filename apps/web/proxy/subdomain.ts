@@ -1,4 +1,4 @@
-import { getBaseUrl } from '@/lib/url';
+import { getBaseUrl, withSubdomain } from '@/lib/url';
 import type { NextMiddleware } from './types';
 import { Language } from '@gw2treasures/database';
 import { NextResponse } from 'next/server';
@@ -12,7 +12,7 @@ declare module './types' {
   }
 }
 
-export const subdomainMiddleware: NextMiddleware = (request, next, data) => {
+export const subdomainMiddleware: NextMiddleware = async (request, next, data) => {
   const url = data.url;
 
   if(!url) {
@@ -20,7 +20,8 @@ export const subdomainMiddleware: NextMiddleware = (request, next, data) => {
   }
 
   // find the subdomain by parsing the hostname
-  const subdomain = validSubdomains.find((subdomain) => url.hostname === getBaseUrl(subdomain).hostname);
+  const baseUrl = await getBaseUrl();
+  const subdomain = validSubdomains.find((subdomain) => url.hostname === withSubdomain(baseUrl, subdomain).hostname);
   data.subdomain = subdomain;
 
   return next(request);

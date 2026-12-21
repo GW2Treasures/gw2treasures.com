@@ -1,5 +1,6 @@
 import { Trans } from '@/components/I18n/Trans';
 import { getUser } from '@/lib/getUser';
+import { getGw2MeClientId } from '@/lib/gw2me';
 import { getReturnToUrl } from '@/lib/login-url';
 import { createMetadata } from '@/lib/metadata';
 import { getLanguage, getTranslate, translateMany } from '@/lib/translate';
@@ -35,6 +36,9 @@ export default async function LoginPage({ searchParams }: PageProps<'/[language]
   const cookieStore = await cookies();
   const showLogoutMessage = cookieStore.has('logout');
 
+  // check if gw2.me login is configured
+  const isLoginConfigured = !!await getGw2MeClientId();
+
   // preload bg image
   preload(bgImage, { as: 'image' });
 
@@ -56,8 +60,12 @@ export default async function LoginPage({ searchParams }: PageProps<'/[language]
             <Trans id="login.description"/>
           </p>
 
-          <LoginButton scopes={scopes} returnTo={returnTo} logout={showLogoutMessage}
-            translations={translateMany(['login.button', 'login.grant-all', 'login.grant-all.hint'], language)}/>
+          {isLoginConfigured ? (
+            <LoginButton scopes={scopes} returnTo={returnTo} logout={showLogoutMessage}
+              translations={translateMany(['login.button', 'login.grant-all', 'login.grant-all.hint'], language)}/>
+          ) : (
+            <Notice type="warning">Login is not configured on this server.</Notice>
+          )}
 
           <div className={styles.cookies} data-nosnippet>
             <Icon icon="cookie"/>

@@ -2,7 +2,9 @@ import { getBaseUrl } from '@/lib/url';
 import { Language } from '@gw2treasures/database';
 import { NextResponse } from 'next/server';
 
-export function GET() {
+export async function GET() {
+  const origins = await Promise.all(Object.values(Language).map(async (language) => (await getBaseUrl(language)).origin));
+
   return NextResponse.json({
     id: '/',
     name: 'gw2treasures.com',
@@ -32,7 +34,7 @@ export function GET() {
     theme_color: '#b7000d',
     background_color: '#ffffff',
     display: 'standalone',
-    scope_extensions: Object.values(Language).map((language) => ({ type: 'origin', origin: getBaseUrl(language).origin }))
+    scope_extensions: origins.map((origin) => ({ type: 'origin', origin }))
   }, {
     headers: {
       'content-type': 'application/manifest+json'

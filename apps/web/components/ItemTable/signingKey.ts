@@ -1,4 +1,5 @@
 import { styleText } from 'node:util';
+import { env } from '@/lib/env';
 
 const globalWithSigningKey = globalThis as unknown as {
   _signing_key: SigningKeyClient,
@@ -13,8 +14,9 @@ class SigningKeyClient {
     }
 
     // load key from env
-    if(process.env.SIGNING_KEY !== undefined) {
-      const jwk: JsonWebKey = JSON.parse(Buffer.from(process.env.SIGNING_KEY, 'base64').toString('utf-8'));
+    const signingKeyEnv = await env('SIGNING_KEY', { optional: true });
+    if(signingKeyEnv !== undefined) {
+      const jwk: JsonWebKey = JSON.parse(Buffer.from(signingKeyEnv, 'base64').toString('utf-8'));
       const imported = await crypto.subtle.importKey('jwk', jwk, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
 
       console.log('Imported SIGNING_KEY');

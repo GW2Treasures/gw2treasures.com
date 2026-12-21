@@ -1,10 +1,9 @@
 import { Language } from '@gw2treasures/database';
 import type { NextMiddleware } from './types';
 import { NextResponse } from 'next/server';
-import { getBaseUrl } from '@/lib/url';
+import { getBaseUrl, withSubdomain } from '@/lib/url';
 
 const languages = Object.values(Language);
-const validOrigins = languages.map((language) => getBaseUrl(language).origin);
 
 export const corsMiddleware: NextMiddleware = async (request, next, data) => {
   // skip this middleware for API
@@ -13,6 +12,8 @@ export const corsMiddleware: NextMiddleware = async (request, next, data) => {
   }
 
   const origin = request.headers.get('Origin');
+  const baseUrl = await getBaseUrl();
+  const validOrigins = languages.map((language) => withSubdomain(baseUrl, language).origin);
 
   // allow the request if the origin is not set (no CORS request)
   // or if it matches the baseDomain

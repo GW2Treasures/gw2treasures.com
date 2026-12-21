@@ -4,7 +4,7 @@ import { cookies, headers } from 'next/headers';
 import { db } from '@/lib/prisma';
 import { cache } from 'react';
 import { UserRole } from '@gw2treasures/database';
-import { authCookieSettings } from './auth/cookie';
+import { getAuthCookieSettings } from './auth/cookie';
 
 export interface SessionUser {
   id: string,
@@ -23,7 +23,7 @@ export const getUser = cache(async function getUser(): Promise<SessionUser | und
   // attempt to delete the session cookie if a session id is set but the session was not found in the db
   if(sessionId && !session) {
     try {
-      (await cookies()).delete(authCookieSettings);
+      (await cookies()).delete(await getAuthCookieSettings());
     } catch {
       // cookies can't be deleted in some contexts, but that is okay
     }

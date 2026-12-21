@@ -30,7 +30,7 @@ export function createMetadata<Props extends PageProps<AppRoutes> | LayoutProps<
     // generate alternate urls
     // TODO: require `meta.url` to be set for all pages to remove fallback to dynamic `getCurrentUrl`
     const url = await getCurrentUrl();
-    const alternates = getAlternateUrls(meta.url ?? url.pathname, language);
+    const alternates = await getAlternateUrls(meta.url ?? url.pathname, language);
 
     // get metadata from parent layouts
     const parentMeta = await parent;
@@ -40,7 +40,7 @@ export function createMetadata<Props extends PageProps<AppRoutes> | LayoutProps<
       resolveTitle(meta.title, parentMeta.title).replace(' · gw2treasures.com', '');
 
     // resolve absolute image url
-    const image = resolveImage(meta.image, getBaseUrl(language));
+    const image = resolveImage(meta.image, await getBaseUrl(language));
 
     return {
       title: meta.title,

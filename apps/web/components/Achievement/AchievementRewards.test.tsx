@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { AchievementRewardType } from '@gw2treasures/database';
 import { AchievementRewardItems, AchievementRewardTitles } from './AchievementRewards';
 import { uniqueAchievements, type AchievementTableReward } from './AchievementTable.data';
+import { BaseUrlProvider } from '../BaseUrl/BaseUrlContext';
 
 vi.mock('../Item/ItemLinkTooltip', () => ({ ItemLinkTooltip: () => null }));
 vi.mock('../Format/FormatNumber', () => ({ FormatNumber: ({ value }: { value: number }) => value }));
@@ -27,7 +28,7 @@ describe('achievement rewards', () => {
       { index: 2, type: AchievementRewardType.Item, rawId: 123, item, title: null, count: 3 },
       { index: 3, type: AchievementRewardType.Title, rawId: 456, item: null, title, count: null },
     ];
-    const markup = renderToStaticMarkup(<AchievementRewardItems rewards={rewards}/>);
+    const markup = renderToStaticMarkup(<BaseUrlProvider baseUrl="https://gw2treasures.com/"><AchievementRewardItems rewards={rewards}/></BaseUrlProvider>);
     const rows = [...markup.matchAll(/<li>(.*?)<\/li>/g)].map(([, row]) => row);
 
     expect(rows).toHaveLength(3);

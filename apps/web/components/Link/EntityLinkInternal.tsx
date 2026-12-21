@@ -9,15 +9,17 @@ import type { EntityLinkProps } from './EntityLink';
 import { localizedName } from '@/lib/localizedName';
 import { useLanguage } from '../I18n/Context';
 import { localizedUrl } from '@/lib/localizedUrl';
+import { useBaseUrl } from '../BaseUrl/BaseUrlContext';
 import { cx } from '@gw2treasures/ui';
 import { EntityIconMissing } from '../Entity/EntityIconMissing';
 
 export const EntityLinkInternal: FC<EntityLinkProps> = ({ ref, href, entity, icon = 32, language, iconType, children, onMouseEnter, ...props }) => {
   const defaultLanguage = useLanguage();
+  const baseUrl = useBaseUrl();
   const [hovered, setHovered] = useState(false);
 
   if(language && defaultLanguage !== language) {
-    href = localizedUrl(href, language);
+    href = localizedUrl(href, language, baseUrl);
   } else {
     language = undefined;
   }

@@ -10,7 +10,7 @@ import { EntityIcon } from '../Entity/EntityIcon';
 import styles from './SkinLinkTooltip.module.css';
 import rarityStyles from '../Layout/RarityColor.module.css';
 import { useJsonFetch } from '@/lib/useFetch';
-import { localizedUrl } from '@/lib/localizedUrl';
+import { useLocalizedUrl } from '@/components/BaseUrl/BaseUrlContext';
 import { ErrorBoundary } from 'react-error-boundary';
 import type { SkinTooltip } from './SkinTooltip';
 import { ClientSkinTooltip } from './SkinTooltip.client';
@@ -26,7 +26,8 @@ export const SkinLinkTooltip: FC<SkinLinkTooltipProps> = ({ skin, language, revi
   const defaultLanguage = useLanguage();
   language ??= defaultLanguage;
 
-  const tooltip = useJsonFetch<SkinTooltip>(localizedUrl(`/skin/${skin.id}/tooltip${revision ? `?revision=${revision}` : ''}`, language));
+  const tooltipUrl = useLocalizedUrl(`/skin/${skin.id}/tooltip${revision ? `?revision=${revision}` : ''}`, language);
+  const tooltip = useJsonFetch<SkinTooltip>(tooltipUrl);
 
   return (
     <div className={rarityStyles[skin.rarity]}>

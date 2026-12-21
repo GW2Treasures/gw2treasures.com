@@ -1,7 +1,7 @@
 'use server';
 
 import { expiresAtFromExpiresIn } from '@/lib/expiresAtFromExpiresIn';
-import { gw2me } from '@/lib/gw2me';
+import { getGw2MeClient } from '@/lib/gw2me';
 import { isValidReturnToUrl } from '@/lib/login-url';
 import { db } from '@/lib/prisma';
 import { absoluteUrl } from '@/lib/url';
@@ -23,6 +23,7 @@ export async function redirectToGw2Me(returnTo?: string, additionalScopes?: stri
   const auth = await prepareAuthRequest(returnTo);
 
   // get gw2.me auth url
+  const gw2me = await getGw2MeClient();
   const url = gw2me.getAuthorizationUrl({
     scopes,
     redirect_uri,

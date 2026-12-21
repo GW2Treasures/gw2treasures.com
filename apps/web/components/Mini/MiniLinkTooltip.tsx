@@ -9,7 +9,7 @@ import { useLanguage } from '../I18n/Context';
 import { EntityIcon } from '../Entity/EntityIcon';
 import styles from './MiniLinkTooltip.module.css';
 import { useJsonFetch } from '@/lib/useFetch';
-import { localizedUrl } from '@/lib/localizedUrl';
+import { useLocalizedUrl } from '@/components/BaseUrl/BaseUrlContext';
 import { ErrorBoundary } from 'react-error-boundary';
 import type { MiniTooltip } from './MiniTooltip';
 import { ClientMiniTooltip } from './MiniTooltip.client';
@@ -25,7 +25,8 @@ export const MiniLinkTooltip: FC<MiniLinkTooltipProps> = ({ mini, language, revi
   const defaultLanguage = useLanguage();
   language ??= defaultLanguage;
 
-  const tooltip = useJsonFetch<MiniTooltip>(localizedUrl(`/minis/${mini.id}/tooltip${revision ? `?revision=${revision}` : ''}`, language));
+  const tooltipUrl = useLocalizedUrl(`/minis/${mini.id}/tooltip${revision ? `?revision=${revision}` : ''}`, language);
+  const tooltip = useJsonFetch<MiniTooltip>(tooltipUrl);
 
   return (
     <div>

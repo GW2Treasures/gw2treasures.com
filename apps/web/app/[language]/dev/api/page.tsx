@@ -28,8 +28,8 @@ const containerContentsSchema =
   >
 }>`;
 
-export default function DeveloperIconsPage() {
-  const apiUrl = getBaseUrl('api');
+export default async function DeveloperIconsPage() {
+  const apiUrl = await getBaseUrl('api');
 
   return (
     <HeroLayout hero={<Headline id="api">API</Headline>} color="#2c8566" toc>

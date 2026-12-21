@@ -42,7 +42,7 @@ export const Tip: FC<TipProps> = ({ children, tip, preferredPlacement = 'top' })
   // while they are already resolved during SSR. Unwrap them, so server and client render the same element.
   const resolvedChildren = unwrapLazy(children);
 
-  // if the children is not a react element (for example a simple string, an array, lazy component),
+  // if the children is not a react element (for example a string, number or array),
   // we need to wrap it in a span to get DOM events.
   const child = !isValidElement(resolvedChildren)
     ? <span>{resolvedChildren}</span>

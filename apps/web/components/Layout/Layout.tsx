@@ -17,6 +17,7 @@ import { PartnerButton } from './partner/button';
 import { PartnerLogo } from './partner/logo';
 import { Gw2ApiStateIndicator } from './Header/Gw2ApiStateIndicator';
 import { Trans } from '../I18n/Trans';
+import { CopyrightYear } from './CopyrightYear';
 
 interface LayoutProps {
   children: ReactNode,
@@ -83,7 +84,7 @@ const Layout: FC<LayoutProps> = ({ children, language }) => {
             <Link href="/about#partner">
               <PartnerLogo/>
             </Link>
-            <span><b>gw2treasures.com</b> by darthmaim &copy; {new Date().getFullYear()}</span>
+            <span><b>gw2treasures.com</b> by darthmaim &copy; <CopyrightYear/></span>
           </div>
           <div className={styles.footerLinks}>
             <Link href="/about">About</Link> /

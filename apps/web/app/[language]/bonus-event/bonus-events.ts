@@ -1,3 +1,6 @@
+import { now } from '@/lib/now';
+import { isActiveAt } from '../festival/festivals';
+
 export enum BonusEvent {
   EvonGnashbladesBirthday,
   DungeonRush,
@@ -11,26 +14,20 @@ export interface BonusEventInfo {
   endsAt: Date,
 }
 
-export function getActiveBonusEvent(): BonusEventInfo | undefined {
-  const now = new Date();
-  const inThreeHours = new Date(now);
+export async function getActiveBonusEvent(): Promise<BonusEventInfo | undefined> {
+  const currentTime = await now();
+  const inThreeHours = new Date(currentTime);
   inThreeHours.setHours(inThreeHours.getHours() + 3);
 
-  return bonusEvents.find((bonusEvent) => isBonusEventActive(bonusEvent, now) || isBonusEventActive(bonusEvent, inThreeHours));
+  return bonusEvents.find((bonusEvent) => isActiveAt(bonusEvent, currentTime) || isActiveAt(bonusEvent, inThreeHours));
 }
 
 export function getBonusEvent(type: BonusEvent): BonusEventInfo | undefined {
   return bonusEvents.findLast((bonusEvent) => bonusEvent.type === type);
 }
 
-export function isBonusEventActive(bonusEvent: BonusEventInfo | undefined, timestamp?: Date) {
-  if(!bonusEvent) {
-    return false;
-  }
-
-  timestamp ??= new Date();
-
-  return bonusEvent.startsAt <= timestamp && bonusEvent.endsAt > timestamp;
+export async function isBonusEventActive(bonusEvent: BonusEventInfo | undefined) {
+  return isActiveAt(bonusEvent, await now());
 }
 
 export const bonusEvents: BonusEventInfo[] = [

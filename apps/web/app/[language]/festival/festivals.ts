@@ -1,4 +1,5 @@
 import type { BonusEventInfo } from '../bonus-event/bonus-events';
+import { now } from '@/lib/now';
 
 export enum Festival {
   Wintersday,
@@ -15,26 +16,25 @@ export interface FestivalInfo {
   endsAt: Date,
 }
 
-export function getActiveFestival(): FestivalInfo | undefined {
-  const now = new Date();
-  const inThreeHours = new Date(now);
+export async function getActiveFestival(): Promise<FestivalInfo | undefined> {
+  const currentTime = await now();
+  const inThreeHours = new Date(currentTime);
   inThreeHours.setHours(inThreeHours.getHours() + 3);
 
-  return festivals.find((festival) => isFestivalActive(festival, now) || isFestivalActive(festival, inThreeHours));
+  return festivals.find((festival) => isActiveAt(festival, currentTime) || isActiveAt(festival, inThreeHours));
 }
 
 export function getFestival(type: Festival): FestivalInfo | undefined {
   return festivals.findLast((festival) => festival.type === type);
 }
 
-export function isFestivalActive(festival: FestivalInfo | BonusEventInfo | undefined, timestamp?: Date) {
-  if(!festival) {
-    return false;
-  }
+export async function isFestivalActive(festival: FestivalInfo | BonusEventInfo | undefined) {
+  return isActiveAt(festival, await now());
+}
 
-  timestamp ??= new Date();
-
-  return festival.startsAt <= timestamp && festival.endsAt > timestamp;
+/** Check if the festival/bonus event is active at `timestamp`. */
+export function isActiveAt(festival: FestivalInfo | BonusEventInfo | undefined, timestamp: Date) {
+  return !!festival && festival.startsAt <= timestamp && festival.endsAt > timestamp;
 }
 
 export const festivals: FestivalInfo[] = [

@@ -23,7 +23,7 @@ import { DataTableClientColumn, DataTableClientDynamicCell } from '@gw2treasures
 import og from './og.png';
 import { ChasingShadowsProgress, FractalIncursionWaypoint, type ScheduledWaypoint } from './page.client';
 import { ResetTimer } from '@/components/Reset/ResetTimer';
-import { BonusEvent, getBonusEvent } from '../bonus-event/bonus-events';
+import { BonusEvent, getBonusEvent, isBonusEventActive } from '../bonus-event/bonus-events';
 
 type WorldBossId =
   // | 'admiral_taidha_covington'
@@ -108,8 +108,7 @@ export default async function IncursiveInvestigationPage() {
   const language = await getLanguage();
 
   const bonusEvent = getBonusEvent(BonusEvent.FractalIncursion);
-  const now = new Date();
-  const isBonusEventActive = !!bonusEvent && bonusEvent.startsAt <= now && bonusEvent.endsAt > now;
+  const isFractalIncursionActive = await isBonusEventActive(bonusEvent);
 
   const { achievements, fractallineDust } = await getData();
   const achievementsById = groupById(achievements);
@@ -177,7 +176,7 @@ export default async function IncursiveInvestigationPage() {
         )}
       </AchievementTable>
 
-      {isBonusEventActive && (
+      {isFractalIncursionActive && bonusEvent && (
         <>
           <AchievementTable achievements={achievements.filter((achievement) => achievement.achievementCategoryId === 462)} language={language} sort>
             {(table, columnSelect) => (

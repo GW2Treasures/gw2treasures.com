@@ -4,8 +4,8 @@ import { NavBar } from '@/components/Layout/NavBar';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import ogImage from './og.png';
-import { Festival, getFestival, isFestivalActive } from '../festivals';
-import { Notice } from '@gw2treasures/ui/components/Notice/Notice';
+import { Festival, getFestival } from '../festivals';
+import { FestivalInactiveNotice } from '../FestivalInactiveNotice';
 import { FestivalTimer } from '@/components/Reset/FestivalTimer';
 import { createMetadata } from '@/lib/metadata';
 import { heroNoImageClass, WintersdayHero } from './_hero/hero';
@@ -29,11 +29,7 @@ export default function WintersdayLayout({ children }: LayoutProps<'/[language]/
         ]}/>
       )}
     >
-      {!isFestivalActive(wintersday) && (
-        <div style={{ margin: '16px 16px -16px' }}>
-          <Notice>The Wintersday festival is currently not active!</Notice>
-        </div>
-      )}
+      <FestivalInactiveNotice festival={wintersday}>The Wintersday festival is currently not active!</FestivalInactiveNotice>
 
       {children}
     </HeroLayout>

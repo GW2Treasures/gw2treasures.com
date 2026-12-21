@@ -47,7 +47,7 @@ export const LoginButton: FC<LoginButtonProps> = ({ scopes, returnTo, logout, tr
 
   useEffect(() => {
     // check if FedCM is supported
-    if(gw2me.fedCM.isSupported()) {
+    if(gw2me?.fedCM.isSupported()) {
       // if the user got to the login page by logging out, prevent silent FedCM and return to not attempt passive login
       if(logout) {
         navigator.credentials.preventSilentAccess();
@@ -66,11 +66,11 @@ export const LoginButton: FC<LoginButtonProps> = ({ scopes, returnTo, logout, tr
 
       return () => abort.abort();
     }
-  }, [fullPermissions, gw2me.fedCM, logout, returnTo, scopes, triggerFedCM]);
+  }, [fullPermissions, gw2me?.fedCM, logout, returnTo, scopes, triggerFedCM]);
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = useCallback((e) => {
     // only handle submit if FedCM is supported and we did not run into an error earlier
-    if(!gw2me.fedCM.isSupported() || error) {
+    if(!gw2me?.fedCM.isSupported() || error) {
       return;
     }
 
@@ -91,7 +91,7 @@ export const LoginButton: FC<LoginButtonProps> = ({ scopes, returnTo, logout, tr
         form.current?.requestSubmit();
       }
     });
-  }, [error, fullPermissions, gw2me.fedCM, returnTo, scopes, triggerFedCM]);
+  }, [error, fullPermissions, gw2me?.fedCM, returnTo, scopes, triggerFedCM]);
 
   return (
     <>

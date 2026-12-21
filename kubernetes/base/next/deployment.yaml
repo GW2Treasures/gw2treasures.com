@@ -47,11 +47,13 @@ spec:
             configMapKeyRef:
               name: next
               key: gw2me_client_id
+              optional: true
         - name: GW2ME_CLIENT_SECRET
           valueFrom:
             configMapKeyRef:
               name: next
               key: gw2me_client_secret
+              optional: true
         - name: SIGNING_KEY
           valueFrom:
             configMapKeyRef:

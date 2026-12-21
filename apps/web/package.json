@@ -26,7 +26,6 @@
     "@gw2treasures/database": "workspace:*",
     "@gw2treasures/helper": "workspace:*",
     "@gw2treasures/icons": "workspace:*",
-    "@gw2treasures/onig": "workspace:*",
     "@gw2treasures/static-data": "workspace:*",
     "@gw2treasures/ui": "workspace:*",
     "@visx/axis": "4.0.1-alpha.0",
@@ -57,7 +56,8 @@
     "schema-dts": "2.1.0",
     "scroll-into-view-if-needed": "3.2.1",
     "server-only": "0.0.1",
-    "sharp": "0.35.6"
+    "sharp": "0.35.6",
+    "vscode-oniguruma": "2.0.1"
   },
   "devDependencies": {
     "@gw2api/types": "0.0.43",

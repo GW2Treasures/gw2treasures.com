@@ -4,7 +4,8 @@ import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
 import { createStarryNight, common } from '@wooorm/starry-night';
 import { toJsxRuntime } from 'hast-util-to-jsx-runtime';
 import '@wooorm/starry-night/style/both';
-import { url } from '@gw2treasures/onig';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 interface HighlightProps {
   code: string,
@@ -20,7 +21,8 @@ export const Highlight: FC<HighlightProps> = ({ code, language }) => {
 };
 
 const starryNightPromise = createStarryNight(common, {
-  getOnigurumaUrlFs: () => url,
+  // load onig.wasm from our direct vscode-oniguruma dependency (see https://github.com/wooorm/starry-night/issues/9)
+  getOnigurumaUrlFs: () => pathToFileURL(join(process.cwd(), 'node_modules/vscode-oniguruma/release/onig.wasm')),
 });
 
 const HighlightAsync: FC<HighlightProps> = async ({ code, language }) => {

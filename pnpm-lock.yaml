@@ -458,8 +458,8 @@ importers:
         specifier: 11.28.0
         version: 11.28.0
       cron-parser:
-        specifier: 5.10.7
-        version: 5.10.7
+        specifier: 5.11.0
+        version: 5.11.0
       fast-average-color-node:
         specifier: 4.0.0
         version: 4.0.0(@types/node@26.6.12)
@@ -2269,8 +2269,8 @@ packages:
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
 
-  cron-parser@5.10.7:
-    resolution: {integrity: sha512-ST6Y7vq40qyah/5sGTKpj2DpABiRL9khy8xC+amICUXbwAWXzzzWs11wxyV/hG+SVQHMLyUKRxBZpqElsJo8+Q==}
+  cron-parser@5.11.0:
+    resolution: {integrity: sha512-xdyeE3iQWwgRPaS3DJfVD/ZJ5doAdR6xZ8nSXxwWhfupKAUJ32kJKSYGycYl7BWNWoZUXsXKnizs/GcR2DkHyA==}
     engines: {node: '>=18'}
 
   cross-spawn@7.1.2:
@@ -5796,7 +5796,7 @@ snapshots:
 
   convert-source-map@2.0.0: {}
 
-  cron-parser@5.10.7:
+  cron-parser@5.11.0:
     dependencies:
       luxon: 3.7.2
 

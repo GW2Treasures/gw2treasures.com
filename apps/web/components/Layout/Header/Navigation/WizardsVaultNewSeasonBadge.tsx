@@ -3,6 +3,7 @@ import { Trans } from '@/components/I18n/Trans';
 import { cache } from '@/lib/cache';
 import { database } from '@/lib/database';
 import { Suspense, type FC } from 'react';
+import { now } from '@/lib/now';
 
 
 const getWizardsVaultSeasonStartDate = cache(async function getWizardsVaultSeasonStartDate(): Promise<Date | undefined> {
@@ -19,7 +20,7 @@ const getWizardsVaultSeasonStartDate = cache(async function getWizardsVaultSeaso
 }, ['wizards-vault-season-start-date'], { revalidate: 60 * 60 });
 
 async function isNewWizardsVaultSeason() {
-  const oneWeekAgo = new Date();
+  const oneWeekAgo = await now();
   oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
 
   const start = await getWizardsVaultSeasonStartDate();

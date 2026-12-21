@@ -22,6 +22,7 @@ import { getLanguage } from '@/lib/translate';
 import { BonusEvent, getBonusEvent } from '../bonus-events';
 import { AchievementTable } from '@/components/Achievement/AchievementTable';
 import { achievementTableInclude } from '@/components/Achievement/AchievementTable.data';
+import { now } from '@/lib/now';
 
 const approvalItemId = 106773;
 
@@ -80,9 +81,9 @@ export default async function EventPage() {
   const [items, achievements] = await Promise.all([loadItems(), loadAchievements() /*, loadObjective()*/]);
   const Exchange = createDataTable(data, (_, index) => index);
 
-  const now = new Date();
+  const currentTime = await now();
   const event = getBonusEvent(BonusEvent.EvonGnashbladesBirthday);
-  const isActive = event && event.startsAt < now && event.endsAt > now;
+  const isActive = event && event.startsAt < currentTime && event.endsAt > currentTime;
 
   return (
     <HeroLayout color="#dacaa1" hero={<Headline id="birthday">Evon Gnashblade’s “Birthday” celebration</Headline>}>

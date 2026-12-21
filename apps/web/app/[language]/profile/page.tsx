@@ -13,6 +13,7 @@ import { SubmitButton } from '@gw2treasures/ui/components/Form/Buttons/SubmitBut
 import { ExternalLink } from '@gw2treasures/ui/components/Link/ExternalLink';
 import { pageView } from '@/lib/pageView';
 import { createMetadata } from '@/lib/metadata';
+import { now } from '@/lib/now';
 
 const getUserData = cache(async () => {
   const db = await database();
@@ -25,7 +26,7 @@ const getUserData = cache(async () => {
   const user = await db.user.findUnique({
     where: { id: userSession.id },
     include: {
-      sessions: { orderBy: { lastUsedAt: 'desc' }, where: { expiresAt: { gte: new Date() }}},
+      sessions: { orderBy: { lastUsedAt: 'desc' }, where: { expiresAt: { gte: await now() }}},
       providers: true
     },
   });

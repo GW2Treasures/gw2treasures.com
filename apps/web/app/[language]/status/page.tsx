@@ -5,14 +5,16 @@ import { database } from '@/lib/database';
 import Link from 'next/link';
 import styles from './page.module.css';
 import { createMetadata } from '@/lib/metadata';
+import { now } from '@/lib/now';
 
 async function getStatus() {
   const db = await database();
-  const last30Minutes = new Date();
+  const currentTime = await now();
+  const last30Minutes = new Date(currentTime);
   last30Minutes.setMinutes(last30Minutes.getMinutes() - 30);
 
   return Promise.all([
-    db.job.count({ where: { state: 'Queued', scheduledAt: { lt: new Date() }}}),
+    db.job.count({ where: { state: 'Queued', scheduledAt: { lt: currentTime }}}),
     db.apiRequest.count({ where: { createdAt: { gt: last30Minutes }}}),
     db.apiRequest.count({ where: { createdAt: { gt: last30Minutes }, status: { notIn: [200, 206] }}}),
     db.apiRequest.count({ where: { createdAt: { gt: last30Minutes }, responseTimeMs: { gt: 5000 }}}),

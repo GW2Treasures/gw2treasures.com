@@ -5,29 +5,25 @@ import { HorizontalOverflowContainer } from '../../HorizontalOverflowContainer';
 import type { Language } from '@gw2treasures/database';
 import { Composite } from '@gw2treasures/ui/components/Focus/Composite';
 import { WizardsVaultNewSeasonBadge } from './WizardsVaultNewSeasonBadge';
-import { getActiveFestival } from '@/app/[language]/festival/festivals';
-import { BonusEvent, getActiveBonusEvent } from '@/app/[language]/bonus-event/bonus-events';
+import { BonusEvent } from '@/app/[language]/bonus-event/bonus-events';
 import { Badge } from '@/components/Badge/Badge';
 import { NavigationItem } from './NavigationItem';
 import { NavigationDelayGroup } from './NavigationDelayGroup';
 import { translate } from '@/lib/translate';
 import { NavigationSubItem } from './NavigationSubItem';
 import { FestivalNavigationItem } from './FestivalNavigationItem';
+import { getActiveEvents } from '@/lib/active-events';
 
 interface NavigationProps {
   language: Language,
 }
 
 const Navigation: FC<NavigationProps> = ({ language }) => {
-  const festival = getActiveFestival();
-  const bonusEvent = getActiveBonusEvent();
-
   return (
     <NavigationDelayGroup>
       <HorizontalOverflowContainer>
         <Composite role="menubar" aria-label={translate('navigation.label', language)} orientation="horizontal" render={<ul className={styles.navigation}/>}>
-          {festival && (<FestivalNavigationItem festival={festival}/>)}
-          {!festival && bonusEvent?.type === BonusEvent.FractalIncursion && (<NavigationItem href="/incursive-investigation" icon="hand" style={{ color: 'light-dark(#663399, #debeff)' }}><Trans language={language} id="incursive-investigation"/></NavigationItem>)}
+          <ActiveEventNavigationItem language={language}/>
           <NavigationItem href="/item" icon="item"><Trans language={language} id="navigation.items"/></NavigationItem>
           <NavigationItem href="/achievement" icon="achievement"><Trans language={language} id="navigation.achievements"/></NavigationItem>
           <NavigationItem href="/wizards-vault" icon="wizards-vault"><Trans language={language} id="navigation.wizardsVault"/><WizardsVaultNewSeasonBadge/></NavigationItem>
@@ -86,7 +82,7 @@ const Navigation: FC<NavigationProps> = ({ language }) => {
               </>
             )}
           >
-            <Trans language={language} id="navigation.instances"/>{bonusEvent?.type === BonusEvent.FractalRush && (<Badge>Fractal Rush</Badge>)}
+            <Trans language={language} id="navigation.instances"/><FractalRushBadge/>
           </NavigationItem>
           <NavigationItem href="/dev" icon="developer"><Trans language={language} id="navigation.developer"/></NavigationItem>
         </Composite>
@@ -96,3 +92,27 @@ const Navigation: FC<NavigationProps> = ({ language }) => {
 };
 
 export default Navigation;
+
+/** Navigation item for the currently active festival or bonus event */
+const ActiveEventNavigationItem: FC<NavigationProps> = async ({ language }) => {
+  const { festival, bonusEvent } = await getActiveEvents();
+
+  if(festival) {
+    return (<FestivalNavigationItem festival={festival}/>);
+  }
+
+  if(bonusEvent?.type === BonusEvent.FractalIncursion) {
+    return (<NavigationItem href="/incursive-investigation" icon="hand" style={{ color: 'light-dark(#663399, #debeff)' }}><Trans language={language} id="incursive-investigation"/></NavigationItem>);
+  }
+
+  return null;
+};
+
+/** Badge shown while the Fractal Rush bonus event is active */
+const FractalRushBadge: FC = async () => {
+  const { bonusEvent } = await getActiveEvents();
+
+  return bonusEvent?.type === BonusEvent.FractalRush
+    ? (<Badge>Fractal Rush</Badge>)
+    : null;
+};

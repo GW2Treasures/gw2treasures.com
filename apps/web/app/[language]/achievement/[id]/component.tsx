@@ -33,7 +33,7 @@ import { achievementTableInclude } from '@/components/Achievement/AchievementTab
 import type { ReactNode } from 'react';
 import { Mastery, MasteryColors } from '@/components/Achievement/Mastery';
 import Link from 'next/link';
-import { getRevision } from './data';
+import { loadRevision } from './data';
 import { Notice } from '@gw2treasures/ui/components/Notice/Notice';
 import { AchievementProgressShareButton } from '@/components/Achievement/share/progress-button';
 import type { AchievementProgressSnapshot } from '@/components/Achievement/share/types';
@@ -79,7 +79,7 @@ const getAchievement = cache(async (id: number, language: Language, revisionId?:
         },
       }
     }),
-    getRevision(id, language, revisionId)
+    loadRevision(id, language, revisionId)
   ]);
 
   if(!achievement || !revision.data) {

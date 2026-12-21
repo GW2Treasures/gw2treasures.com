@@ -13,7 +13,7 @@ import type { TraitTooltip } from './TraitTooltip';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useJsonFetch } from '@/lib/useFetch';
 import { ClientTraitTooltip } from './TraitTooltip.client';
-import { localizedUrl } from '@/lib/localizedUrl';
+import { useLocalizedUrl } from '@/components/BaseUrl/BaseUrlContext';
 
 export interface TraitLinkTooltipProps {
   trait: WithIcon<Pick<Trait, 'id' | keyof LocalizedEntity | 'slot'>>,
@@ -25,7 +25,8 @@ export const TraitLinkTooltip: FC<TraitLinkTooltipProps> = ({ trait, language, r
   const defaultLanguage = useLanguage();
   language ??= defaultLanguage;
 
-  const tooltip = useJsonFetch<TraitTooltip>(localizedUrl(`/traits/${trait.id}/tooltip${revision ? `?revision=${revision}` : ''}`, language));
+  const tooltipUrl = useLocalizedUrl(`/traits/${trait.id}/tooltip${revision ? `?revision=${revision}` : ''}`, language);
+  const tooltip = useJsonFetch<TraitTooltip>(tooltipUrl);
 
   return (
     <div>

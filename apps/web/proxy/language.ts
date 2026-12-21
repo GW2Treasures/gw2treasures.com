@@ -59,7 +59,7 @@ export const languageMiddleware: NextMiddleware = async (request, next, data) =>
   // if the user is logged in they have accepted cookies, so we can store the current language as a cookie
   const userHasAcceptedCookies = request.cookies.has(SessionCookieName) || rememberedLanguage;
   if(subdomain !== 'api' && userHasAcceptedCookies && rememberedLanguage !== subdomain) {
-    response.cookies.set(createRememberLanguageCookie(subdomain));
+    response.cookies.set(createRememberLanguageCookie(subdomain, await getBaseUrl()));
   }
 
   return response;

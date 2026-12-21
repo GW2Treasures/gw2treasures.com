@@ -4,8 +4,8 @@ import { expiresAtFromExpiresIn } from './expiresAtFromExpiresIn';
 
 export const rememberLanguageCookieName = 'gw2t-l';
 
-export function createRememberLanguageCookie(language: Language) {
-  const baseDomain = new URL(process.env.GW2T_URL || document.documentElement.dataset.baseUrl!).hostname;
+export function createRememberLanguageCookie(language: Language, baseUrl: string | Readonly<URL>) {
+  const baseDomain = new URL(baseUrl).hostname;
 
   return {
     name: rememberLanguageCookieName,

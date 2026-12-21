@@ -20,6 +20,7 @@ import { AchievementProgressTypeProvider } from '@/components/Achievement/Achiev
 import { getLanguage } from '@/lib/translate';
 import { SynchronizedTimeProvider } from '@/components/Time/synchronized-time';
 import { getBaseUrl } from '@/lib/url';
+import { BaseUrlProvider } from '@/components/BaseUrl/BaseUrlContext';
 
 const bitter = Bitter({
   subsets: ['latin'],
@@ -44,31 +45,33 @@ export default async function RootLayout({ children, modal }: LayoutProps<'/[lan
   ]);
 
   return (
-    <html lang={language} className={cx(bitter.variable, wotfard.variable)} data-base-url={baseUrl.toString()}>
+    <html lang={language} className={cx(bitter.variable, wotfard.variable)}>
       <head>
         <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#b7000d"/>
       </head>
       <body>
-        <I18nProvider language={language}>
-          <SynchronizedTimeProvider>
-            <FormatProvider>
-              <ItemTableContext global id="global">
-                <DataTableContext>
-                  <UserProvider>
-                    <Gw2MeProvider clientId={gw2meClientId} baseUrl={gw2meUrl}>
-                      <Gw2ApiProvider>
-                        <AchievementProgressTypeProvider>
-                          <Layout language={language}>{children}</Layout>
-                          {modal}
-                        </AchievementProgressTypeProvider>
-                      </Gw2ApiProvider>
-                    </Gw2MeProvider>
-                  </UserProvider>
-                </DataTableContext>
-              </ItemTableContext>
-            </FormatProvider>
-          </SynchronizedTimeProvider>
-        </I18nProvider>
+        <BaseUrlProvider baseUrl={baseUrl.toString()}>
+          <I18nProvider language={language}>
+            <SynchronizedTimeProvider>
+              <FormatProvider>
+                <ItemTableContext global id="global">
+                  <DataTableContext>
+                    <UserProvider>
+                      <Gw2MeProvider clientId={gw2meClientId} baseUrl={gw2meUrl}>
+                        <Gw2ApiProvider>
+                          <AchievementProgressTypeProvider>
+                            <Layout language={language}>{children}</Layout>
+                            {modal}
+                          </AchievementProgressTypeProvider>
+                        </Gw2ApiProvider>
+                      </Gw2MeProvider>
+                    </UserProvider>
+                  </DataTableContext>
+                </ItemTableContext>
+              </FormatProvider>
+            </SynchronizedTimeProvider>
+          </I18nProvider>
+        </BaseUrlProvider>
       </body>
     </html>
   );

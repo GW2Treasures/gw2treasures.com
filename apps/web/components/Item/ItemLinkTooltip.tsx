@@ -13,7 +13,7 @@ import rarityStyles from '../Layout/RarityColor.module.css';
 import type { ItemTooltip } from './ItemTooltip';
 import { ErrorBoundary } from 'react-error-boundary';
 import { ClientItemTooltip } from './ItemTooltip.client';
-import { localizedUrl } from '@/lib/localizedUrl';
+import { useLocalizedUrl } from '@/components/BaseUrl/BaseUrlContext';
 import { useGw2Accounts } from '../Gw2Api/use-gw2-accounts';
 import { Scope } from '@gw2me/client';
 import { useInventoryItemTotal } from '../Inventory/use-inventory';
@@ -33,7 +33,8 @@ export const ItemLinkTooltip: FC<ItemLinkTooltipProps> = ({ item, language, revi
   const defaultLanguage = useLanguage();
   language ??= defaultLanguage;
 
-  const tooltip = useJsonFetchPromise<ItemTooltip>(localizedUrl(`/item/${item.id}/tooltip${revision ? `?revision=${revision}` : ''}`, language));
+  const tooltipUrl = useLocalizedUrl(`/item/${item.id}/tooltip${revision ? `?revision=${revision}` : ''}`, language);
+  const tooltip = useJsonFetchPromise<ItemTooltip>(tooltipUrl);
 
   return (
     <div className={rarityStyles[item.rarity]}>

@@ -13,7 +13,7 @@ import type { SkillTooltip } from './SkillTooltip';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useJsonFetch } from '@/lib/useFetch';
 import { ClientSkillTooltip } from './SkillTooltip.client';
-import { localizedUrl } from '@/lib/localizedUrl';
+import { useLocalizedUrl } from '@/components/BaseUrl/BaseUrlContext';
 
 export interface SkillLinkTooltipProps {
   skill: WithIcon<Pick<Skill, 'id' | keyof LocalizedEntity>>,
@@ -25,7 +25,8 @@ export const SkillLinkTooltip: FC<SkillLinkTooltipProps> = ({ skill, language, r
   const defaultLanguage = useLanguage();
   language ??= defaultLanguage;
 
-  const tooltip = useJsonFetch<SkillTooltip>(localizedUrl(`/skill/${skill.id}/tooltip${revision ? `?revision=${revision}` : ''}`, language));
+  const tooltipUrl = useLocalizedUrl(`/skill/${skill.id}/tooltip${revision ? `?revision=${revision}` : ''}`, language);
+  const tooltip = useJsonFetch<SkillTooltip>(tooltipUrl);
 
   return (
     <div>

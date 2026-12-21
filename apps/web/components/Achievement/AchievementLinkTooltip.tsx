@@ -9,7 +9,7 @@ import { useLanguage } from '../I18n/Context';
 import { EntityIcon } from '../Entity/EntityIcon';
 import styles from './AchievementLinkTooltip.module.css';
 import { useJsonFetchPromise } from '@/lib/useFetch';
-import { localizedUrl } from '@/lib/localizedUrl';
+import { useLocalizedUrl } from '@/components/BaseUrl/BaseUrlContext';
 import { Skeleton } from '../Skeleton/Skeleton';
 import { ErrorBoundary } from 'react-error-boundary';
 import { AchievementTooltip } from './AchievementTooltip';
@@ -25,7 +25,8 @@ export const AchievementLinkTooltip: FC<AchievementLinkTooltipProps> = ({ achiev
   const defaultLanguage = useLanguage();
   language ??= defaultLanguage;
 
-  const tooltip = useJsonFetchPromise<AchievementTooltip>(localizedUrl(`/achievement/${achievement.id}/tooltip${revision ? `?revision=${revision}` : ''}`, language));
+  const tooltipUrl = useLocalizedUrl(`/achievement/${achievement.id}/tooltip${revision ? `?revision=${revision}` : ''}`, language);
+  const tooltip = useJsonFetchPromise<AchievementTooltip>(tooltipUrl);
 
 
   return (

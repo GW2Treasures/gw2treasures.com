@@ -12,7 +12,7 @@ import styles from './CurrencyLinkTooltip.module.css';
 import type { CurrencyTooltip } from './CurrencyTooltip';
 import { ErrorBoundary } from 'react-error-boundary';
 import { ClientCurrencyTooltip } from './CurrencyTooltip.client';
-import { localizedUrl } from '@/lib/localizedUrl';
+import { useLocalizedUrl } from '@/components/BaseUrl/BaseUrlContext';
 import { useGw2Accounts } from '../Gw2Api/use-gw2-accounts';
 import { Scope } from '@gw2me/client';
 import type { Gw2Account } from '../Gw2Api/types';
@@ -32,7 +32,8 @@ export const CurrencyLinkTooltip: FC<CurrencyLinkTooltipProps> = ({ currency, la
   const defaultLanguage = useLanguage();
   language ??= defaultLanguage;
 
-  const tooltip = useJsonFetchPromise<CurrencyTooltip>(localizedUrl(`/currency/${currency.id}/tooltip${revision ? `?revision=${revision}` : ''}`, language));
+  const tooltipUrl = useLocalizedUrl(`/currency/${currency.id}/tooltip${revision ? `?revision=${revision}` : ''}`, language);
+  const tooltip = useJsonFetchPromise<CurrencyTooltip>(tooltipUrl);
 
   return (
     <div>

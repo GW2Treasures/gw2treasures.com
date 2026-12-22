@@ -63,7 +63,7 @@ export default async function RaidDailyPage({ searchParams }: PageProps<'/[langu
           ))}
         </tbody>
       </Table>
-      <PageView page="/raids/daily"/>
+      <PageView page="raids/daily"/>
     </>
   );
 }

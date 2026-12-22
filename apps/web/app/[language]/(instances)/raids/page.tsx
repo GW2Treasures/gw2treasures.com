@@ -245,7 +245,7 @@ export default async function RaidsPage({ searchParams }: PageProps<'/[language]
         {achievementCategories.map((category) => <li key={category.id}><AchievementCategoryLink achievementCategory={category}/></li>)}
         {achievements.map((achievement) => <li key={achievement.id}><AchievementLink achievement={achievement}/></li>)}
       </ItemList>
-      <PageView page="/raids"/>
+      <PageView page="raids"/>
     </>
   );
 }

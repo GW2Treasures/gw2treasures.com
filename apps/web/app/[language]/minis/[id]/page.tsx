@@ -88,7 +88,7 @@ async function MiniPage ({ params }: MiniPageProps) {
 
       <Headline id="data">Data</Headline>
       <Json data={data}/>
-      <PageView page="mini" pageId={miniId}/>
+      <PageView page="minis" pageId={miniId}/>
     </DetailLayout>
   );
 }

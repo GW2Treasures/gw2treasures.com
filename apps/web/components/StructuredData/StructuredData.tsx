@@ -13,7 +13,8 @@ export const StructuredData: FC<StructuredDataProps> = ({ data }) => {
 
   return (
     <script type="application/ld+json" dangerouslySetInnerHTML={{
-      __html: JSON.stringify(dataWithContext)
+      // escape `<`, so strings in the data can't close the script tag and inject HTML
+      __html: JSON.stringify(dataWithContext).replace(/</g, '\\u003c')
     }}/>
   );
 };

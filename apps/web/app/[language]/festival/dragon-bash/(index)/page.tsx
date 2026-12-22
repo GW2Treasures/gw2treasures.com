@@ -4,7 +4,7 @@ import { PageLayout } from '@/components/Layout/PageLayout';
 import { StructuredData } from '@/components/StructuredData/StructuredData';
 import { cache } from '@/lib/cache';
 import { linkProperties } from '@/lib/linkProperties';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { absoluteUrl } from '@/lib/url';
@@ -55,7 +55,6 @@ export default async function DragonBashFestivalPage() {
 
   const { items } = await loadData();
 
-  await pageView('festival/dragon-bash');
 
   return (
     <PageLayout>
@@ -97,6 +96,7 @@ export default async function DragonBashFestivalPage() {
           'image': [(await absoluteUrl(ogImage.src)).toString()]
         } satisfies Event}/>
       )}
+      <PageView page="festival/dragon-bash"/>
     </PageLayout>
   );
 }

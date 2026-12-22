@@ -9,7 +9,7 @@ import { Notice } from '@gw2treasures/ui/components/Notice/Notice';
 import { createItemTable, LegendaryItemDataTable } from '../table';
 import { TableFilterButton, TableFilterProvider, type TableFilterDefinition } from '@/components/Table/TableFilter';
 import type { SubType } from '@/components/Item/ItemType.types';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { createMetadata } from '@/lib/metadata';
 
 const loadItems = cache(async () => {
@@ -30,7 +30,6 @@ export default async function LegendaryWeaponsPage() {
   const language = await getLanguage();
   const t = getTranslate(language);
 
-  await pageView('legendary/weapons');
 
   const items = await loadItems();
   const Items = createItemTable(items);
@@ -51,6 +50,7 @@ export default async function LegendaryWeaponsPage() {
         <Trans id="legendary-armory.weapons.description"/>
       </Description>
       <LegendaryItemDataTable language={language} table={Items} filtered/>
+      <PageView page="legendary/weapons"/>
     </TableFilterProvider>
   );
 }

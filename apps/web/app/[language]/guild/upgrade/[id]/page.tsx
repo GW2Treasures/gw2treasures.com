@@ -13,7 +13,7 @@ import { ItemLink } from '@/components/Item/ItemLink';
 import { localizedName } from '@/lib/localizedName';
 import { RecipeBoxWrapper } from '@/components/Recipe/RecipeBoxWrapper';
 import { RecipeBox } from '@/components/Recipe/RecipeBox';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { cache } from '@/lib/cache';
 import { createMetadata } from '@/lib/metadata';
 import { getLanguage } from '@/lib/translate';
@@ -62,7 +62,6 @@ export default async function GuildUpgradePage({ params }: GuildUpgradePageProps
   const [guildUpgrade, { revision, data }] = await Promise.all([
     getGuildUpgrade(guildUpgradeId),
     getRevision(guildUpgradeId, language),
-    pageView('guild/upgrade', guildUpgradeId),
   ]);
 
   if(!guildUpgrade || !revision || !data) {
@@ -109,6 +108,7 @@ export default async function GuildUpgradePage({ params }: GuildUpgradePageProps
 
       <Headline id="data">Data</Headline>
       <Json data={data}/>
+      <PageView page="guild/upgrade" pageId={guildUpgradeId}/>
     </DetailLayout>
   );
 }

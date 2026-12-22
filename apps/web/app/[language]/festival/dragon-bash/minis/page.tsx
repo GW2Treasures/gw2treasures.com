@@ -6,7 +6,7 @@ import { MiniTable } from '@/components/Mini/MiniTable';
 import { cache } from '@/lib/cache';
 import { database } from '@/lib/database';
 import { requiredScopes } from '../helper';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { createMetadata } from '@/lib/metadata';
 
@@ -44,7 +44,6 @@ const loadData = cache(async function loadData() {
 
 export default async function DragonBashAchievementsPage() {
   const { minis } = await loadData();
-  await pageView('festival/dragon-bash/minis');
 
   return (
     <PageLayout>
@@ -58,6 +57,7 @@ export default async function DragonBashAchievementsPage() {
           </>
         )}
       </MiniTable>
+      <PageView page="festival/dragon-bash/minis"/>
     </PageLayout>
   );
 }

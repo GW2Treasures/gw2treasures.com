@@ -4,7 +4,7 @@ import { ItemTableContext } from '@/components/ItemTable/ItemTableContext';
 import { extraColumn } from '@/components/ItemTable/columns';
 import { Description } from '@/components/Layout/Description';
 import { PageLayout } from '@/components/Layout/PageLayout';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import type { TODO } from '@/lib/todo';
 import { WizardsVaultCostColumn, WizardsVaultLimitColumn, WizardsVaultTypeColumn } from './columns';
 import { createMetadata } from '@/lib/metadata';
@@ -13,7 +13,6 @@ import { getLanguage, getTranslate, translateMany } from '@/lib/translate';
 import type { WizardsVaultListingType } from '@gw2treasures/database';
 
 export default async function WizardsVaultPage() {
-  await pageView('wizards-vault/rewards');
   const language = await getLanguage();
   const t = getTranslate(language);
 
@@ -38,6 +37,7 @@ export default async function WizardsVaultPage() {
           ]}
           defaultColumns={['item', 'rarity', 'type', 'listingType', 'purchaseLimit', 'astralAcclaim']}/>
       </ItemTableContext>
+      <PageView page="wizards-vault/rewards"/>
     </PageLayout>
   );
 }

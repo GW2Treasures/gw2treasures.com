@@ -6,7 +6,7 @@ import { SkeletonLink } from '@/components/Link/SkeletonLink';
 import { cache } from '@/lib/cache';
 import { linkProperties } from '@/lib/linkProperties';
 import { createMetadata } from '@/lib/metadata';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { database } from '@/lib/database';
 import { getLanguage } from '@/lib/translate';
 import type { Language } from '@gw2treasures/database';
@@ -37,7 +37,6 @@ const getRecentlyUpdatedItems = cache(async (language: Language) => {
 
 export default async function ItemPage() {
   const language = await getLanguage();
-  pageView('item');
 
   return (
     <HeroLayout hero={<Headline id="items">Items</Headline>} toc>
@@ -53,6 +52,7 @@ export default async function ItemPage() {
           <RecentlyUpdatedList language={language}/>
         </Suspense>
       </ErrorBoundary>
+      <PageView page="item"/>
     </HeroLayout>
   );
 }

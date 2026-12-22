@@ -3,7 +3,7 @@ import { ItemTable } from '@/components/ItemTable/ItemTable';
 import { ItemTableColumnsButton } from '@/components/ItemTable/ItemTableColumnsButton';
 import { ItemTableContext } from '@/components/ItemTable/ItemTableContext';
 import { PageLayout } from '@/components/Layout/PageLayout';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { database } from '@/lib/database';
 import { linkProperties, linkPropertiesWithoutRarity } from '@/lib/linkProperties';
@@ -72,7 +72,6 @@ export default async function LunarNewYearPage() {
   const { items, coins } = await loadData();
   const itemsById = groupById(items);
 
-  await pageView('festival/lunar-new-year');
 
   return (
     <PageLayout>
@@ -115,6 +114,7 @@ export default async function LunarNewYearPage() {
           'image': [(await absoluteUrl(ogImage.src)).toString()]
         } satisfies Event}/>
       )}
+      <PageView page="festival/lunar-new-year"/>
     </PageLayout>
   );
 }

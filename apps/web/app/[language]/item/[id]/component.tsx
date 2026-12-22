@@ -28,7 +28,7 @@ import { ItemTableColumnsButton } from '@/components/ItemTable/ItemTableColumnsB
 import { extraColumn, globalColumnDefinitions } from '@/components/ItemTable/columns';
 import { ContentChanceColumn, ContentQuantityColumn, ItemContentQuantityColumn } from './ExtraColumns';
 import type { TODO } from '@/lib/todo';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { GuildUpgradeLink } from '@/components/GuildUpgrade/GuildUpgradeLink';
 import { TradingPostHistory } from './trading-post-history';
 import { parseIcon } from '@/lib/parseIcon';
@@ -68,8 +68,7 @@ export const ItemPageComponent: FC<ItemPageComponentProps> = async ({ language, 
   // load data
   const [item, { revision, data }] = await Promise.all([
     getItem(itemId, language),
-    getRevision(itemId, language, revisionId),
-    pageView('item', itemId)
+    getRevision(itemId, language, revisionId)
   ]);
 
   // 404 if item doesn't exist
@@ -382,6 +381,7 @@ export const ItemPageComponent: FC<ItemPageComponentProps> = async ({ language, 
       <Headline id="data">Data</Headline>
       <Json data={data}/>
 
+      <PageView page="item" pageId={itemId}/>
     </DetailLayout>
   );
 };

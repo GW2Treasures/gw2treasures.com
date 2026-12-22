@@ -11,7 +11,7 @@ import { ColumnSelect } from '@/components/Table/ColumnSelect';
 import { cache } from '@/lib/cache';
 import { linkProperties, linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import { createMetadata } from '@/lib/metadata';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { groupById } from '@gw2treasures/helper/group-by';
@@ -113,7 +113,6 @@ const costQuantityStyle = {
 export default async function FourWindsAchievementsPage() {
   const language = await getLanguage();
   const { items, currencies } = await loadData();
-  await pageView('festival/four-winds/zephyrite-box');
 
   const itemsById = groupById(items);
   const currenciesById = groupById(currencies);
@@ -193,6 +192,7 @@ export default async function FourWindsAchievementsPage() {
           {({ item, quantity, cost }) => renderCostPerUnit(item, quantity, cost.quantity, item?.sellPrice, cheapestSell)}
         </vendorTable.Column>
       </vendorTable.Table>
+      <PageView page="festival/four-winds/zephyrite-box"/>
     </PageLayout>
   );
 }

@@ -12,7 +12,7 @@ import { ItemTable } from '@/components/ItemTable/ItemTable';
 import { ItemTableContext } from '@/components/ItemTable/ItemTableContext';
 import { ItemTableColumnsButton } from '@/components/ItemTable/ItemTableColumnsButton';
 import { Json } from '@/components/Format/Json';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { cache } from '@/lib/cache';
 import { Wardrobe } from './wardrobe';
 import { SkinTable } from '@/components/Skin/SkinTable';
@@ -62,7 +62,6 @@ async function SkinPage ({ params }: SkinPageProps) {
   const skinId: number = Number(id);
 
   const { skin, revision, similar } = await getSkin(skinId, language);
-  await pageView('skin', skinId);
 
   const data: Skin = JSON.parse(revision.data);
   const achievements = uniqueAchievements(skin.achievementBits);
@@ -124,6 +123,7 @@ async function SkinPage ({ params }: SkinPageProps) {
 
       <Headline id="data">Data</Headline>
       <Json data={data}/>
+      <PageView page="skin" pageId={skinId}/>
     </DetailLayout>
   );
 }

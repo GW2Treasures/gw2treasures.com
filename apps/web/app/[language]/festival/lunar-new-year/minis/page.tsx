@@ -5,7 +5,7 @@ import { PageLayout } from '@/components/Layout/PageLayout';
 import { MiniTable } from '@/components/Mini/MiniTable';
 import { cache } from '@/lib/cache';
 import { createMetadata } from '@/lib/metadata';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { requiredScopes } from '../helper';
@@ -45,7 +45,6 @@ const loadData = cache(async function loadData() {
 
 export default async function LunarNewYearAchievementsPage() {
   const { minis } = await loadData();
-  await pageView('festival/lunar-new-year/minis');
 
   return (
     <PageLayout>
@@ -59,6 +58,7 @@ export default async function LunarNewYearAchievementsPage() {
           </>
         )}
       </MiniTable>
+      <PageView page="festival/lunar-new-year/minis"/>
     </PageLayout>
   );
 }

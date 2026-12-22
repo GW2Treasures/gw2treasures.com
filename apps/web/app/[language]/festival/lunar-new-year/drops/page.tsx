@@ -24,7 +24,7 @@ import { localizedName } from '@/lib/localizedName';
 import { FormatDate } from '@/components/Format/FormatDate';
 import ogImage from './drops-og.png';
 import { Notice } from '@gw2treasures/ui/components/Notice/Notice';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import styles from './page.module.css';
 import { data as drfData, type DrfData } from './data';
 import { MathIf } from '@/components/Format/math/if';
@@ -60,7 +60,6 @@ function getAverage(item: Awaited<ReturnType<typeof loadItems>>[number], count: 
 
 export default async function LunarNewYearDropsPage() {
   const language = await getLanguage();
-  await pageView('festival/lunar-new-year/drops');
   const items = await loadItems(drfData.flatMap((drf) => [drf.itemId, ...drf.content.map(({ id }) => id)]));
   const itemsById = groupById(items);
 
@@ -71,6 +70,7 @@ export default async function LunarNewYearDropsPage() {
       {drfData.map((data) => (
         <DropTable key={data.itemId} data={data} itemsById={itemsById} language={language}/>
       ))}
+      <PageView page="festival/lunar-new-year/drops"/>
     </PageLayout>
   );
 }

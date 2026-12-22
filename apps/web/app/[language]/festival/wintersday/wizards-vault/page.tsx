@@ -4,7 +4,7 @@ import { PageLayout } from '@/components/Layout/PageLayout';
 import { cache } from '@/lib/cache';
 import { database } from '@/lib/database';
 import { requiredScopes } from '../helper';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import Link from 'next/link';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { Icon } from '@gw2treasures/ui';
@@ -34,7 +34,6 @@ const loadData = cache(async function loadData() {
 
 export default async function WintersdayAchievementsPage() {
   const { objectives } = await loadData();
-  await pageView('festival/wintersday/wizards-vault');
 
   return (
     <PageLayout>
@@ -61,6 +60,7 @@ export default async function WintersdayAchievementsPage() {
         Visit the <Link href="/wizards-vault">Wizard&apos;s Vault page</Link> to view all your active Wizard&apos;s Vault objectives.
       </p>
 
+      <PageView page="festival/wintersday/wizards-vault"/>
     </PageLayout>
   );
 }

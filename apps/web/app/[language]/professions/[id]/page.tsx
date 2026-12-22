@@ -13,7 +13,7 @@ import { getIconUrl } from '@/lib/getIconUrl';
 import { linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import { localizedName } from '@/lib/localizedName';
 import { createMetadata } from '@/lib/metadata';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { database } from '@/lib/database';
 import { getLanguage, translate } from '@/lib/translate';
 import { ChatlinkType, encodeChatlink } from '@gw2/chatlink';
@@ -77,7 +77,6 @@ export default async function ProfessionPage({ params }: ProfessionPageProps) {
   const [profession, { revision, data }] = await Promise.all([
     getProfession(id),
     getRevision(id, language),
-    pageView(`professions/${id}`),
   ]);
 
   if(!profession || !revision || !data) {
@@ -166,6 +165,7 @@ export default async function ProfessionPage({ params }: ProfessionPageProps) {
 
       <Headline id="data">Data</Headline>
       <Json data={data}/>
+      <PageView page={`professions/${id}`}/>
     </DetailLayout>
   );
 }

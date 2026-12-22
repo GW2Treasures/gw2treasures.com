@@ -6,7 +6,7 @@ import { MiniTable } from '@/components/Mini/MiniTable';
 import { cache } from '@/lib/cache';
 import { database } from '@/lib/database';
 import { requiredScopes } from '../helper';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { createMetadata } from '@/lib/metadata';
 
@@ -45,7 +45,6 @@ const loadData = cache(async function loadData() {
 
 export default async function FourWindsMiniPage() {
   const { minis } = await loadData();
-  await pageView('festival/four-winds/minis');
 
   return (
     <PageLayout>
@@ -59,6 +58,7 @@ export default async function FourWindsMiniPage() {
           </>
         )}
       </MiniTable>
+      <PageView page="festival/four-winds/minis"/>
     </PageLayout>
   );
 }

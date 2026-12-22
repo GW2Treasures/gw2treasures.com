@@ -6,7 +6,7 @@ import { linkProperties } from '@/lib/linkProperties';
 import { database } from '@/lib/database';
 import { getLanguage, getTranslate, translateMany } from '@/lib/translate';
 import { createItemTable, LegendaryItemDataTable } from '../table';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { createMetadata } from '@/lib/metadata';
 import { Gw2Accounts } from '@/components/Gw2Api/Gw2Accounts';
 import { requiredScopes } from '../helper';
@@ -41,7 +41,6 @@ const loadItems = cache(async () => {
 export default async function LegendaryRelicsPage() {
   const language = await getLanguage();
 
-  await pageView('legendary/trinkets');
 
   const items = await loadItems();
   const Items = createItemTable(items);
@@ -80,6 +79,7 @@ export default async function LegendaryRelicsPage() {
         <Trans id="legendary-armory.trinkets.description"/>
       </Description>
       <LegendaryItemDataTable language={language} table={Items}/>
+      <PageView page="legendary/trinkets"/>
     </>
   );
 }

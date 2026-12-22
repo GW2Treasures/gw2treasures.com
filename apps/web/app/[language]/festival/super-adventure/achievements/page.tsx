@@ -9,7 +9,7 @@ import { database } from '@/lib/database';
 import type { AchievementFlags } from '@gw2api/types/data/achievement';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { requiredScopes } from '../helper';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { createMetadata } from '@/lib/metadata';
 
@@ -61,7 +61,6 @@ const loadData = cache(async function loadData() {
 export default async function SuperAdventureFestivalAchievementsPage() {
   const language = await getLanguage();
   const { achievements, dailyAchievements } = await loadData();
-  await pageView('festival/super-adventure/achievements');
 
   return (
     <PageLayout>
@@ -84,6 +83,7 @@ export default async function SuperAdventureFestivalAchievementsPage() {
           </>
         )}
       </AchievementTable>
+      <PageView page="festival/super-adventure/achievements"/>
     </PageLayout>
   );
 }

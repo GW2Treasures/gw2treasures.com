@@ -5,7 +5,7 @@ import { PageLayout } from '@/components/Layout/PageLayout';
 import { WizardsVaultTable } from '@/components/WizardsVault/WizardsVaultTable';
 import { cache } from '@/lib/cache';
 import { createMetadata } from '@/lib/metadata';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { Icon } from '@gw2treasures/ui';
@@ -34,7 +34,6 @@ const loadData = cache(async function loadData() {
 
 export default async function FourWindsWizardsVaultPage() {
   const { objectives } = await loadData();
-  await pageView('festival/four-winds/wizards-vault');
 
   return (
     <PageLayout>
@@ -61,6 +60,7 @@ export default async function FourWindsWizardsVaultPage() {
         Visit the <Link href="/wizards-vault">Wizard&apos;s Vault page</Link> to view all your active Wizard&apos;s Vault objectives.
       </p>
 
+      <PageView page="festival/four-winds/wizards-vault"/>
     </PageLayout>
   );
 }

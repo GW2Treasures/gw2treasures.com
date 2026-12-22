@@ -7,7 +7,7 @@ import { getLanguage, getTranslate, translateMany } from '@/lib/translate';
 import { createItemTable, LegendaryItemDataTable } from '../table';
 import { TableFilterButton, TableFilterProvider, type TableFilterDefinition } from '@/components/Table/TableFilter';
 import type { SubType } from '@/components/Item/ItemType.types';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { createDataTable } from '@gw2treasures/ui/components/Table/DataTable';
 import { Gw2AccountBodyCells, Gw2AccountHeaderCells } from '@/components/Gw2Api/Gw2AccountTableCells';
@@ -46,7 +46,6 @@ export default async function LegendaryRelicsPage() {
   const language = await getLanguage();
   const t = getTranslate(language);
 
-  await pageView('legendary/armor');
 
   const { items, itemIdsByWeightBySlot } = await loadItems();
   const Items = createItemTable(items);
@@ -99,6 +98,7 @@ export default async function LegendaryRelicsPage() {
         </p>
         <LegendaryItemDataTable language={language} table={Items} filtered/>
       </TableFilterProvider>
+      <PageView page="legendary/armor"/>
     </>
   );
 }

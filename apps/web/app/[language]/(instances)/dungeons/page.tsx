@@ -21,7 +21,7 @@ import ogImage from './og.png';
 import { BonusEvent, getBonusEvent, isBonusEventActive } from '@/app/[language]/bonus-event/bonus-events';
 import { FestivalTimer } from '@/components/Reset/FestivalTimer';
 import { ResetTimer } from '@/components/Reset/ResetTimer';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { createMetadata } from '@/lib/metadata';
 
 const ACHIEVEMENT_DUNGEON_FREQUENTER_ID = 2963;
@@ -49,7 +49,6 @@ export default async function DungeonsPage() {
   const language = await getLanguage();
   const t = getTranslate(language);
 
-  await pageView('dungeons');
 
   const paths = dungeons.flatMap(({ paths, ...dungeon }) => paths.map((path) => ({ ...path, dungeon })));
   const Paths = createDataTable(paths, ({ id }) => id);
@@ -117,6 +116,7 @@ export default async function DungeonsPage() {
           {({ id }) => <Gw2AccountBodyCells requiredScopes={requiredScopes}><DungeonDailyCell path={id}/></Gw2AccountBodyCells> }
         </Paths.DynamicColumns>
       </Paths.Table>
+      <PageView page="dungeons"/>
     </>
   );
 }

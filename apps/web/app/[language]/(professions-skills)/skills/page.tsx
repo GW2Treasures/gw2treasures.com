@@ -43,7 +43,7 @@ export default async function SkillPage() {
       <ItemList>
         {recentlyUpdated.map((revision) => <li key={revision.id}><SkillLink skill={revision.skillHistory[0].skill}/><FormatDate date={revision.createdAt} relative/></li>)}
       </ItemList>
-      <PageView page="professions"/>
+      <PageView page="skills"/>
     </>
   );
 }

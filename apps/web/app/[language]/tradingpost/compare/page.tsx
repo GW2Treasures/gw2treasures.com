@@ -12,6 +12,7 @@ import { Notice } from '@gw2treasures/ui/components/Notice/Notice';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { createMetadata } from '@/lib/metadata';
 import { now } from '@/lib/now';
+import { PageView } from '@/components/PageView/PageView';
 
 export default async function TradingpostChartsPage({ searchParams }: PageProps<'/[language]/tradingpost/compare'>) {
   const db = await database();
@@ -63,6 +64,7 @@ export default async function TradingpostChartsPage({ searchParams }: PageProps<
         ))}
         <AddItemButton ids={itemIds}>Add item</AddItemButton>
       </div>
+      <PageView page="tradingpost/compare"/>
     </div>
   );
 }

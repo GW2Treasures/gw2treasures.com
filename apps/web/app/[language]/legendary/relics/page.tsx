@@ -9,7 +9,7 @@ import { cache } from '@/lib/cache';
 import { linkProperties, linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import { localizedName } from '@/lib/localizedName';
 import { createMetadata } from '@/lib/metadata';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import type { Language } from '@gw2treasures/database';
@@ -106,7 +106,6 @@ export default async function LegendaryRelicsPage() {
   const [items, achievements] = await Promise.all([
     loadItems(),
     loadAchievements(),
-    pageView('legendary/relics'),
   ]);
 
   const Items = createItemTable(items);
@@ -165,6 +164,7 @@ export default async function LegendaryRelicsPage() {
           </Relics.Column>
         </Relics.Table>
       </TableFilterProvider>
+      <PageView page="legendary/relics"/>
     </>
   );
 }

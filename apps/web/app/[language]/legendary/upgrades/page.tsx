@@ -6,7 +6,7 @@ import { linkProperties } from '@/lib/linkProperties';
 import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { createItemTable, LegendaryItemDataTable } from '../table';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { createMetadata } from '@/lib/metadata';
 
 const ignoredItems: number[] = [
@@ -35,7 +35,6 @@ const loadItems = cache(async () => {
 export default async function LegendaryUpgradesPage() {
   const language = await getLanguage();
 
-  await pageView('legendary/upgrades');
 
   const items = await loadItems();
   const Items = createItemTable(items);
@@ -46,6 +45,7 @@ export default async function LegendaryUpgradesPage() {
         <Trans id="legendary-armory.upgrades.description"/>
       </Description>
       <LegendaryItemDataTable language={language} table={Items}/>
+      <PageView page="legendary/upgrades"/>
     </>
   );
 }

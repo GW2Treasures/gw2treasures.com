@@ -11,7 +11,7 @@ import { notFound } from 'next/navigation';
 import { type FC, Suspense } from 'react';
 import { SkeletonLink } from '@/components/Link/SkeletonLink';
 import { linkProperties } from '@/lib/linkProperties';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { cache } from '@/lib/cache';
 import { createMetadata } from '@/lib/metadata';
 import { getLanguage } from '@/lib/translate';
@@ -86,7 +86,6 @@ async function BuildDetail({ params }: BuildPageProps) {
   const skillsPromise = getUpdatedSkills(buildId, language);
 
   const build = await getBuild(buildId);
-  await pageView('build', buildId);
 
   return (
     <DetailLayout title={`Build ${build.id}`} breadcrumb="Build">
@@ -100,6 +99,7 @@ async function BuildDetail({ params }: BuildPageProps) {
         <UpdatedSkills skillsPromise={skillsPromise}/>
       </Suspense>
 
+      <PageView page="build" pageId={buildId}/>
     </DetailLayout>
   );
 }

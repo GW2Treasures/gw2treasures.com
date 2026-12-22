@@ -20,6 +20,7 @@ import type { Trait } from '@gw2api/types/data/trait';
 import type { Language } from '@gw2treasures/database';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { notFound } from 'next/navigation';
+import { PageView } from '@/components/PageView/PageView';
 
 export type TraitPageProps = PageProps<'/[language]/traits/[id]'>;
 
@@ -113,6 +114,7 @@ export default async function TraitPage({ params }: TraitPageProps) {
 
       <Headline id="data">Data</Headline>
       <Json data={data}/>
+      <PageView page="traits" pageId={traitId}/>
     </DetailLayout>
   );
 }

@@ -13,6 +13,7 @@ import { getLanguage } from '@/lib/translate';
 import { FlexRow } from '@gw2treasures/ui/components/Layout/FlexRow';
 import { createDataTable } from '@gw2treasures/ui/components/Table/DataTable';
 import Link from 'next/link';
+import { PageView } from '@/components/PageView/PageView';
 
 const getObjectives = cache(async () => {
   const db = await database();
@@ -38,6 +39,7 @@ export default async function WizardsVaultObjectivesPage() {
         <Objectives.Column id="wp" title="Waypoint">{({ waypointId }) => waypointId && <FlexRow><Waypoint id={waypointId}/> {waypointId}</FlexRow>}</Objectives.Column>
         <Objectives.Column id="acclaim" sortBy="acclaim" title={<Trans id="wizards-vault.astral-acclaim"/>} align="right">{({ acclaim }) => <AstralAcclaim value={acclaim}/>}</Objectives.Column>
       </Objectives.Table>
+      <PageView page="wizards-vault/objectives"/>
     </PageLayout>
   );
 }

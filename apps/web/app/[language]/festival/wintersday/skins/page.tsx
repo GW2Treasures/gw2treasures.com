@@ -6,7 +6,7 @@ import { SkinTable } from '@/components/Skin/SkinTable';
 import { cache } from '@/lib/cache';
 import { database } from '@/lib/database';
 import { requiredScopes } from '../helper';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { createMetadata } from '@/lib/metadata';
 
@@ -102,7 +102,6 @@ const loadData = cache(async function loadData() {
 
 export default async function WintersdayAchievementsPage() {
   const { skins, sets } = await loadData();
-  await pageView('festival/wintersday/skins');
 
   return (
     <PageLayout>
@@ -120,6 +119,7 @@ export default async function WintersdayAchievementsPage() {
       {sets.map((set) => (
         <SkinTable key={set.id} skins={set.skins} headlineId={set.id} headline={set.name_en}/>
       ))}
+      <PageView page="festival/wintersday/skins"/>
     </PageLayout>
   );
 }

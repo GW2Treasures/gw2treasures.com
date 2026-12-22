@@ -4,7 +4,7 @@ import { PageLayout } from '@/components/Layout/PageLayout';
 import { StructuredData } from '@/components/StructuredData/StructuredData';
 import { cache } from '@/lib/cache';
 import { linkProperties, linkPropertiesWithoutRarity } from '@/lib/linkProperties';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { absoluteUrl } from '@/lib/url';
@@ -67,7 +67,6 @@ export default async function FourWindsFestivalPage() {
 
   const { items, currencies } = await loadData();
 
-  await pageView('festival/four-winds');
 
   return (
     <PageLayout>
@@ -109,6 +108,7 @@ export default async function FourWindsFestivalPage() {
           'image': [(await absoluteUrl(ogImage.src)).toString()]
         } satisfies Event}/>
       )}
+      <PageView page="festival/four-winds"/>
     </PageLayout>
   );
 }

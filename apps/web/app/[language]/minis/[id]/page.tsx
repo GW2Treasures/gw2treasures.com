@@ -9,7 +9,7 @@ import { ItemTable } from '@/components/ItemTable/ItemTable';
 import { ItemTableContext } from '@/components/ItemTable/ItemTableContext';
 import { ItemTableColumnsButton } from '@/components/ItemTable/ItemTableColumnsButton';
 import { Json } from '@/components/Format/Json';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { cache } from '@/lib/cache';
 import { MiniTooltip } from '@/components/Mini/MiniTooltip';
 import { AchievementTable } from '@/components/Achievement/AchievementTable';
@@ -47,7 +47,6 @@ async function MiniPage ({ params }: MiniPageProps) {
   const miniId: number = Number(id);
 
   const { mini, revision } = await getMini(miniId, language);
-  await pageView('mini', miniId);
 
   const data: Mini = JSON.parse(revision.data);
   const achievements = uniqueAchievements(mini.achievementBits);
@@ -89,6 +88,7 @@ async function MiniPage ({ params }: MiniPageProps) {
 
       <Headline id="data">Data</Headline>
       <Json data={data}/>
+      <PageView page="minis" pageId={miniId}/>
     </DetailLayout>
   );
 }

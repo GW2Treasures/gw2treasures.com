@@ -8,7 +8,7 @@ import type { AchievementGroup } from '@gw2api/types/data/achievement-group';
 import { AchievementCategoryLink } from '@/components/Achievement/AchievementCategoryLink';
 import { RemovedFromApiNotice } from '@/components/Notice/RemovedFromApiNotice';
 import Link from 'next/link';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { cache } from '@/lib/cache';
 import { ResetTimer } from '@/components/Reset/ResetTimer';
 import { createMetadata } from '@/lib/metadata';
@@ -36,7 +36,6 @@ const getAchievementGroups = cache(async (language: string) => {
 export default async function AchievementPage() {
   const language = await getLanguage();
   const groups = await getAchievementGroups(language);
-  await pageView('achievement');
 
   return (
     <HeroLayout hero={<Headline id="achievements" actions={<span>Reset: <ResetTimer/></span>}>Achievements</Headline>} color="#663399" toc>
@@ -82,6 +81,7 @@ export default async function AchievementPage() {
       <Headline id="uncategorized">Uncategorized</Headline>
       <p>Achievements that are currently not assigned to any category.</p>
       <Link href="/achievement/uncategorized">Uncategorized Achievements</Link>
+      <PageView page="achievement"/>
     </HeroLayout>
   );
 }

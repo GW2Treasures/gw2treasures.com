@@ -14,7 +14,7 @@ import { cache } from '@/lib/cache';
 import { linkProperties } from '@/lib/linkProperties';
 import { compareLocalizedName } from '@/lib/localizedName';
 import { createMetadata } from '@/lib/metadata';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { absoluteUrl } from '@/lib/url';
@@ -93,7 +93,6 @@ export default async function HalloweenFestivalPage() {
 
   const { items } = await loadData();
 
-  await pageView('festival/halloween');
 
   const itemsById = groupById(items);
   const candyCorn = itemsById.get(ITEM_PIECE_OF_CANDY_CORN)!;
@@ -175,6 +174,7 @@ export default async function HalloweenFestivalPage() {
           'image': [(await absoluteUrl(ogImage.src)).toString()]
         } satisfies Event}/>
       )}
+      <PageView page="festival/halloween"/>
     </PageLayout>
   );
 }

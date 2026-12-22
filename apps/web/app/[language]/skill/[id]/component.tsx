@@ -9,7 +9,7 @@ import { SkillTooltip } from '@/components/Skill/SkillTooltip';
 import { SkillInfobox } from '@/components/Skill/SkillInfobox';
 import { getRevision, getSkill } from './getSkill';
 import { RemovedFromApiNotice } from '@/components/Notice/RemovedFromApiNotice';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { parseIcon } from '@/lib/parseIcon';
 import { notFound } from 'next/navigation';
 import type { FC } from 'react';
@@ -31,8 +31,7 @@ export const SkillPageComponent: FC<SkillPageComponentProps> = async ({ language
 
   const [skill, { revision, data }] = await Promise.all([
     getSkill(skillId, language),
-    getRevision(skillId, language, revisionId),
-    pageView('skill', skillId)
+    getRevision(skillId, language, revisionId)
   ]);
 
   if(!skill || !revision || !data) {
@@ -95,6 +94,7 @@ export const SkillPageComponent: FC<SkillPageComponentProps> = async ({ language
       <Headline id="data">Data</Headline>
       <Json data={data}/>
 
+      <PageView page="skill" pageId={skillId}/>
     </DetailLayout>
   );
 };

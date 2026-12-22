@@ -18,6 +18,7 @@ import type { Language } from '@gw2treasures/database';
 import { FlexRow } from '@gw2treasures/ui/components/Layout/FlexRow';
 import { createDataTable } from '@gw2treasures/ui/components/Table/DataTable';
 import { Tip } from '@gw2treasures/ui/components/Tip/Tip';
+import { PageView } from '@/components/PageView/PageView';
 
 const getGliders = cache(async (language: Language) => {
   const db = await database();
@@ -70,6 +71,7 @@ export default async function GlidersPage() {
           )}
         </Gliders.DynamicColumns>
       </Gliders.Table>
+      <PageView page="gliders"/>
     </>
   );
 }

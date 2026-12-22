@@ -23,7 +23,7 @@ import { TierTable } from './tier-table';
 import { FlexRow } from '@gw2treasures/ui/components/Layout/FlexRow';
 import { createDataTable } from '@gw2treasures/ui/components/Table/DataTable';
 import { ColumnSelect } from '@/components/Table/ColumnSelect';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { cache } from '@/lib/cache';
 import { UnknownItem } from '@/components/Item/UnknownItem';
 import { getTranslate, translateMany } from '@/lib/translate';
@@ -119,7 +119,6 @@ const getAchievement = cache(async (id: number, language: Language, revisionId?:
 
 export async function AchievementPageComponent({ language, achievementId, revisionId, snapshots }: AchievementPageComponentProps) {
   const { achievement, revision: { revision, data }, categoryAchievements, items, skins, minis, titles } = await getAchievement(achievementId, language, revisionId);
-  await pageView('achievement', achievementId);
 
   // 404 if item doesn't exist
   if(!achievement || !revision || !data) {
@@ -349,6 +348,7 @@ export async function AchievementPageComponent({ language, achievementId, revisi
 
       <Headline id="data">Data</Headline>
       <Json data={data}/>
+      <PageView page="achievement" pageId={achievementId}/>
     </DetailLayout>
   );
 }

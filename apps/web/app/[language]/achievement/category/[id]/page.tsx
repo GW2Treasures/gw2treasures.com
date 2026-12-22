@@ -16,6 +16,7 @@ import { getLanguage, getTranslate } from '@/lib/translate';
 import { createMetadata } from '@/lib/metadata';
 import { incursiveInvestigationAchievementCategoryIds, IncursiveInvestigationBanner } from '@/app/[language]/incursive-investigation/Banner';
 import type { AchievementCategory } from '@gw2api/types/data/achievement-category';
+import { PageView } from '@/components/PageView/PageView';
 
 export type AchievementCategoryPageProps = PageProps<'/[language]/achievement/category/[id]'>;
 
@@ -105,6 +106,7 @@ async function AchievementCategoryPage({ params }: AchievementCategoryPageProps)
       <Headline id="data">Data</Headline>
       <Json data={data}/>
 
+      <PageView page="achievement/category" pageId={achievementCategoryId}/>
     </DetailLayout>
   );
 }

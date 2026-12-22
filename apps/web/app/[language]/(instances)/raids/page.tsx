@@ -10,7 +10,7 @@ import { ResetTimer } from '@/components/Reset/ResetTimer';
 import { cache } from '@/lib/cache';
 import { linkProperties, linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import { createMetadata } from '@/lib/metadata';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { groupById } from '@gw2treasures/helper/group-by';
@@ -113,7 +113,6 @@ export default async function RaidsPage({ searchParams }: PageProps<'/[language]
   const { weekly: rawType } = await searchParams;
   const type = getTypeFilter(Array.isArray(rawType) ? rawType[0] : rawType);
   const [{ items }, { achievements, achievementCategories }] = await Promise.all([getRaidItems(), getRaidAchievements()]);
-  await pageView('/raids');
 
   const currentTime = await now();
   const weeklyWingIndex = getEmboldenedIndex(currentTime) + 1;
@@ -246,6 +245,7 @@ export default async function RaidsPage({ searchParams }: PageProps<'/[language]
         {achievementCategories.map((category) => <li key={category.id}><AchievementCategoryLink achievementCategory={category}/></li>)}
         {achievements.map((achievement) => <li key={achievement.id}><AchievementLink achievement={achievement}/></li>)}
       </ItemList>
+      <PageView page="raids"/>
     </>
   );
 }

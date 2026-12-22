@@ -24,6 +24,7 @@ import og from './og.png';
 import { ChasingShadowsProgress, FractalIncursionWaypoint, type ScheduledWaypoint } from './page.client';
 import { ResetTimer } from '@/components/Reset/ResetTimer';
 import { BonusEvent, getBonusEvent, isBonusEventActive } from '../bonus-event/bonus-events';
+import { PageView } from '@/components/PageView/PageView';
 
 type WorldBossId =
   // | 'admiral_taidha_covington'
@@ -189,6 +190,7 @@ export default async function IncursiveInvestigationPage() {
           </AchievementTable>
         </>
       )}
+      <PageView page="incursive-investigation"/>
     </HeroLayout>
   );
 }

@@ -3,7 +3,7 @@ import { Description } from '@/components/Layout/Description';
 import { PageLayout } from '@/components/Layout/PageLayout';
 import { getLanguage, getTranslate, translateMany } from '@/lib/translate';
 import { SabAccounts } from './page.client';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import ogImage from './og.png';
 import { createMetadata } from '@/lib/metadata';
 
@@ -46,7 +46,6 @@ export default async function SuperAdventureFestivalCharactersPage() {
     'festival.super-adventure.sab.song.shatter_serenade',
   ], language);
 
-  await pageView('festival/super-adventure/box');
 
   return (
     <PageLayout>
@@ -55,6 +54,7 @@ export default async function SuperAdventureFestivalCharactersPage() {
       </Description>
 
       <SabAccounts translations={translations}/>
+      <PageView page="festival/super-adventure/box"/>
     </PageLayout>
   );
 }

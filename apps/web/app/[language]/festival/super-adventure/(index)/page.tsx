@@ -1,6 +1,6 @@
 import { Trans } from '@/components/I18n/Trans';
 import { PageLayout } from '@/components/Layout/PageLayout';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { database } from '@/lib/database';
 import { linkProperties } from '@/lib/linkProperties';
@@ -58,7 +58,6 @@ export default async function SuperAdventureFestivalPage() {
 
   const { items } = await loadData();
 
-  await pageView('festival/super-adventure');
 
   return (
     <PageLayout>
@@ -99,6 +98,7 @@ export default async function SuperAdventureFestivalPage() {
           'image': [(await absoluteUrl(ogImage.src)).toString()]
         } satisfies Event}/>
       )}
+      <PageView page="festival/super-adventure"/>
     </PageLayout>
   );
 }

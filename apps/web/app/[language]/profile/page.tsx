@@ -11,7 +11,7 @@ import { Skeleton } from '@/components/Skeleton/Skeleton';
 import { revalidatePath } from 'next/cache';
 import { SubmitButton } from '@gw2treasures/ui/components/Form/Buttons/SubmitButton';
 import { ExternalLink } from '@gw2treasures/ui/components/Link/ExternalLink';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { createMetadata } from '@/lib/metadata';
 import { now } from '@/lib/now';
 
@@ -43,7 +43,6 @@ const getUserData = cache(async () => {
 
 export default async function ProfilePage() {
   const { sessionId, user } = await getUserData();
-  await pageView('profile');
 
   return (
     <HeroLayout hero={<Headline id="profile">{user.name}</Headline>} toc>
@@ -75,6 +74,7 @@ export default async function ProfilePage() {
           ))}
         </tbody>
       </Table>
+      <PageView page="profile"/>
     </HeroLayout>
   );
 }

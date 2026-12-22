@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { database } from '@/lib/database';
 import { List } from '@gw2treasures/ui/components/Layout/List';
 import { createMetadata } from '@/lib/metadata';
+import { PageView } from '@/components/PageView/PageView';
 
 async function getApplications() {
   const db = await database();
@@ -51,6 +52,7 @@ export default async function DeveloperPage() {
           </List>
         </>
       )}
+      <PageView page="dev"/>
     </HeroLayout>
   );
 }

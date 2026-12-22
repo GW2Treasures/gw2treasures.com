@@ -1,6 +1,7 @@
 import { HeroLayout } from '@/components/Layout/HeroLayout';
 import { createMetadata } from '@/lib/metadata';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
+import { PageView } from '@/components/PageView/PageView';
 
 export default function LegalPage() {
   return (
@@ -18,6 +19,7 @@ export default function LegalPage() {
 
       <Headline id="copyright">Copyright</Headline>
       <p>The contents and works on these pages created by the site operator are subject to German copyright law. The duplication, processing, distribution, and any kind of utilization outside the limits of copyright require the written consent of the respective author or creator. Downloads and copies of these pages are only permitted for private, non-commercial use. In so far as the contents on this site were not created by the operator, the copyrights of third parties are respected. In particular, third-party content is marked as such. Should you become aware of a copyright infringement, please inform us accordingly. Upon notification of violations, we will remove such contents immediately.</p>
+      <PageView page="about/legal"/>
     </HeroLayout>
   );
 }

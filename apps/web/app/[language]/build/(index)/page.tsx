@@ -4,6 +4,7 @@ import { BuildTable } from './BuildTable';
 import { cache } from '@/lib/cache';
 import { createMetadata } from '@/lib/metadata';
 import { getLanguage } from '@/lib/translate';
+import { PageView } from '@/components/PageView/PageView';
 
 const getBuilds = cache(async (language: Language) => {
   const db = await database();
@@ -31,7 +32,10 @@ export default async function BuildPage() {
   }));
 
   return (
-    <BuildTable rows={buildsWithUpdates}/>
+    <>
+      <BuildTable rows={buildsWithUpdates}/>
+      <PageView page="build"/>
+    </>
   );
 }
 

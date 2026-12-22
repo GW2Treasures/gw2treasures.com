@@ -12,6 +12,7 @@ import { createMetadata } from '@/lib/metadata';
 import { getLanguage } from '@/lib/translate';
 import { achievementTableInclude } from '@/components/Achievement/AchievementTable.data';
 import { AchievementRewardItems, AchievementRewardTitles } from '@/components/Achievement/AchievementRewards';
+import { PageView } from '@/components/PageView/PageView';
 
 const getUncategorizedAchievements = cache(async () => {
   const db = await database();
@@ -58,6 +59,7 @@ async function AchievementUncategorizedPage() {
           {(achievement) => <AccountAchievementProgressRow achievement={achievement}/>}
         </UncategorizedAchievements.DynamicColumns>
       </UncategorizedAchievements.Table>
+      <PageView page="achievement/uncategorized"/>
     </PageLayout>
   );
 }

@@ -16,6 +16,7 @@ import { Gw2AccountBodyCells, Gw2AccountHeaderCells } from '@/components/Gw2Api/
 import { ColorAccountUnlockCell, requiredScopes } from '@/components/Color/unlock-cell';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { createMetadata } from '@/lib/metadata';
+import { PageView } from '@/components/PageView/PageView';
 
 const getColors = runtimeCached(unstable_cache(async (language: Language) => {
   const db = await database();
@@ -75,6 +76,7 @@ export default async function ColorPage() {
           )}
         </Colors.DynamicColumns>
       </Colors.Table>
+      <PageView page="colors"/>
     </>
   );
 }

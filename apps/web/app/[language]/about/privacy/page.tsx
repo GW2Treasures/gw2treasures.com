@@ -2,6 +2,7 @@ import { HeroLayout } from '@/components/Layout/HeroLayout';
 import { createMetadata } from '@/lib/metadata';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { List } from '@gw2treasures/ui/components/Layout/List';
+import { PageView } from '@/components/PageView/PageView';
 
 export default function PrivacyPage() {
   return (
@@ -83,6 +84,7 @@ export default function PrivacyPage() {
       <Headline id="contact">Contact Us</Headline>
 
       <p>If you have any questions or suggestions about our Privacy Policy, do not hesitate to contact us at <a href="mailto:support@gw2treasures.com">support@gw2treasures.com</a>.</p>
+      <PageView page="about/privacy"/>
     </HeroLayout>
   );
 }

@@ -157,7 +157,7 @@ export default async function FractalsPage({ searchParams }: PageProps<'/[langua
         )}
       </Fractals.Table>
 
-      <PageView page="fractal"/>
+      <PageView page="fractals"/>
     </>
   );
 }

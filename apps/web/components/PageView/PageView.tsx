@@ -4,6 +4,7 @@ import 'server-only';
 
 interface PageViewProps {
   page: string,
+  pageId?: number,
 }
 
 // run this in a suspense, so this does not block rendering
@@ -15,8 +16,8 @@ export const PageView: FC<PageViewProps> = (props) => {
   );
 };
 
-const PageViewInternal: FC<PageViewProps> = async ({ page }) => {
-  await pageView(page);
+const PageViewInternal: FC<PageViewProps> = async ({ page, pageId }) => {
+  await pageView(page, pageId);
 
   return null;
 };

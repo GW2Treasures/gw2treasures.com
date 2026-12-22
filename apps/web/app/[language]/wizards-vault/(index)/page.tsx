@@ -17,6 +17,7 @@ import { linkProperties } from '@/lib/linkProperties';
 import { createMetadata } from '@/lib/metadata';
 import { wizardsVaultObjectiveClientTranslationIds } from './translations';
 import { Trans } from '@/components/I18n/Trans';
+import { PageView } from '@/components/PageView/PageView';
 
 const ITEM_DAILY_CHEST = 99961;
 const ITEM_WEEKLY_CHEST = 100137;
@@ -64,6 +65,7 @@ export default async function WizardsVaultPage() {
             weeklyChest={<ItemLink item={itemsById.get(ITEM_WEEKLY_CHEST)!} icon={24}>{null}</ItemLink>}/>
         </Suspense>
       </ErrorBoundary>
+      <PageView page="wizards-vault"/>
     </PageLayout>
   );
 }

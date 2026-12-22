@@ -3,7 +3,7 @@ import { Badge } from '@/components/Badge/Badge';
 import { Description } from '@/components/Layout/Description';
 import { ResetTimer } from '@/components/Reset/ResetTimer';
 import { createMetadata } from '@/lib/metadata';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { getLanguage, getTranslate } from '@/lib/translate';
 import { getDayOfYearIndex } from '@gw2treasures/static-data/fractals/index';
 import { getDailySet } from '@gw2treasures/static-data/raids/daily';
@@ -19,7 +19,6 @@ import { now } from '@/lib/now';
 
 export default async function RaidDailyPage({ searchParams }: PageProps<'/[language]/raids/daily'>) {
   const { date: rawDate } = await searchParams;
-  await pageView('/raids/daily');
 
   const date = getDateOrFallback(Array.isArray(rawDate) ? rawDate[0] : rawDate);
   const today = formatDate(await now());
@@ -64,6 +63,7 @@ export default async function RaidDailyPage({ searchParams }: PageProps<'/[langu
           ))}
         </tbody>
       </Table>
+      <PageView page="raids/daily"/>
     </>
   );
 }

@@ -11,7 +11,7 @@ import { ItemLink } from '@/components/Item/ItemLink';
 import { Suspense } from 'react';
 import { SkeletonTable } from '@/components/Skeleton/SkeletonTable';
 import { CurrencyIngredientFor } from '@/components/Currency/CurrencyIngredientFor';
-import { pageView } from '@/lib/pageView';
+import { PageView } from '@/components/PageView/PageView';
 import { cache } from '@/lib/cache';
 import { WalletTable } from './wallet-table';
 import { Breadcrumb, BreadcrumbItem } from '@/components/Breadcrumb/Breadcrumb';
@@ -67,7 +67,6 @@ export default async function CurrencyPage({ params }: CurrencyPageProps) {
   const [currency, { revision, data }] = await Promise.all([
     getCurrency(currencyId),
     getRevision(currencyId, language),
-    pageView('currency', currencyId),
   ]);
 
   if(!currency || !revision || !data) {
@@ -121,6 +120,7 @@ export default async function CurrencyPage({ params }: CurrencyPageProps) {
 
       <Headline id="data">Data</Headline>
       <Json data={data}/>
+      <PageView page="currency" pageId={currencyId}/>
     </DetailLayout>
   );
 }

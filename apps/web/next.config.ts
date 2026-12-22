@@ -1,5 +1,7 @@
 import type { NextConfig } from 'next';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { createServerInsertedMetadata } from 'next/dist/server/app-render/metadata-insertion/create-server-inserted-metadata';
 
 const nextConfig: NextConfig = {
   // enable cache components (`use cache`, partial prerendering)
@@ -22,6 +24,12 @@ const nextConfig: NextConfig = {
 
     // typed environment variables (.env)
     typedEnv: true,
+
+    // add `integrity` hashes to scripts, so the CSP does not need a per-request nonce (incompatible with static shells)
+    sri: { algorithm: 'sha256' },
+
+    // stream React instructions and the flight payload as data instead of inline scripts, so the CSP does not need `unsafe-inline`
+    externalBrowserRuntime: true,
   },
 
   // enable production source maps
@@ -45,6 +53,17 @@ const nextConfig: NextConfig = {
 
   reactCompiler: true,
 
+  // security headers for all responses
+  headers: () => Promise.resolve([
+    {
+      source: '/:path*',
+      headers: [
+        // never execute responses as scripts unless they have a script MIME type (`script-src 'self'` allows all same-origin URLs)
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+      ],
+    },
+  ]),
+
   // permanently redirected pages
   redirects: () => Promise.resolve([
     { source: '/wizardsvault', destination: '/wizards-vault', permanent: true },
@@ -56,4 +75,32 @@ const nextConfig: NextConfig = {
   ]),
 };
 
-export default nextConfig;
+export default async function config(): Promise<NextConfig> {
+  return {
+    ...nextConfig,
+
+    // inlined into the bundles at build time
+    env: {
+      // allows the inline icon script of Next.js in the CSP (see `proxy/content-security-policy.ts`)
+      CSP_NEXT_ICON_SCRIPT_HASH: await getNextReinsertIconScriptHash(),
+    },
+  };
+}
+
+/**
+ * Returns the CSP hash (`'sha256-…'`) of the only inline script Next.js still renders: when metadata is streamed into `<body>`,
+ * it moves icons back to `<head>`.
+ *
+ * The script is rendered with Next.js' own `createServerInsertedMetadata`, so the hash always matches the installed version.
+ * Throws if the script can't be extracted, so the build fails if Next.js changes it.
+ */
+async function getNextReinsertIconScriptHash(): Promise<string> {
+  const html = await createServerInsertedMetadata(undefined)();
+  const script = html.match(/^<script>(.*)<\/script>$/s)?.[1];
+
+  if(script === undefined) {
+    throw new Error(`Could not extract the inline icon script of Next.js to calculate its CSP hash: ${html}`);
+  }
+
+  return `'sha256-${createHash('sha256').update(script).digest('base64')}'`;
+}

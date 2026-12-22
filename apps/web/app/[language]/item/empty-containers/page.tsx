@@ -5,6 +5,7 @@ import type { ItemTableQuery } from '@/components/ItemTable/types';
 import { PageLayout } from '@/components/Layout/PageLayout';
 import { createMetadata } from '@/lib/metadata';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
+import { PageView } from '@/components/PageView/PageView';
 
 const query: ItemTableQuery = {
   where: { type: 'Container', contains: { none: {}}, containsCurrency: { none: {}}},
@@ -19,6 +20,7 @@ export default function ItemEmptyContainersPage() {
 
         <ItemTable query={query}/>
       </ItemTableContext>
+      <PageView page="item/empty-containers"/>
     </PageLayout>
   );
 }

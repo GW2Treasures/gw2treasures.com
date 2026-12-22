@@ -9,6 +9,7 @@ import logoLockupSvg from './lockup-red.svg';
 import logoPng from './logo.png';
 import logoSvg from './logo.svg';
 import og from './og.png';
+import { PageView } from '@/components/PageView/PageView';
 
 export default function BrandingPage() {
   return (
@@ -51,6 +52,7 @@ export default function BrandingPage() {
         If used with a transparent background, it should be placed on a solid color that provides sufficient contrast.
         The logo should not be used in a way that implies endorsement or sponsorship by gw2treasures.com without prior written permission.
       </p>
+      <PageView page="about/branding"/>
     </HeroLayout>
   );
 }

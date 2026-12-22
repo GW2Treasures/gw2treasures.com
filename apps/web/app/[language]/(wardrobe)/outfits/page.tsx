@@ -18,6 +18,7 @@ import { cache } from '@/lib/cache';
 import { Tip } from '@gw2treasures/ui/components/Tip/Tip';
 import { FormatNumber } from '@/components/Format/FormatNumber';
 import { createMetadata } from '@/lib/metadata';
+import { PageView } from '@/components/PageView/PageView';
 
 const getOutfits = cache(async (language: Language) => {
   const db = await database();
@@ -70,6 +71,7 @@ export default async function OutfitsPage() {
           )}
         </Outfits.DynamicColumns>
       </Outfits.Table>
+      <PageView page="outfits"/>
     </>
   );
 }

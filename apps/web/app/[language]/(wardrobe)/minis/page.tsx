@@ -4,6 +4,7 @@ import { linkPropertiesWithoutRarity } from '@/lib/linkProperties';
 import { createMetadata } from '@/lib/metadata';
 import { database } from '@/lib/database';
 import { getLanguage, getTranslate } from '@/lib/translate';
+import { PageView } from '@/components/PageView/PageView';
 
 const getMinis = cache(async () => {
   const db = await database();
@@ -21,7 +22,10 @@ export default async function MinisPage() {
   const minis = await getMinis();
 
   return (
-    <MiniTable minis={minis} headline="Recently added" headlineId="recent"/>
+    <>
+      <MiniTable minis={minis} headline="Recently added" headlineId="recent"/>
+      <PageView page="minis"/>
+    </>
   );
 }
 

@@ -2,6 +2,7 @@ import { database } from '@/lib/database';
 import { ItemGuesserGame } from './game';
 import { notFound } from 'next/navigation';
 import { createMetadata } from '@/lib/metadata';
+import { PageView } from '@/components/PageView/PageView';
 
 export default async function ItemGuesserPage() {
   const db = await database();
@@ -19,7 +20,10 @@ export default async function ItemGuesserPage() {
   }
 
   return (
-    <ItemGuesserGame challengeItem={item} key={item.id}/>
+    <>
+      <ItemGuesserGame challengeItem={item} key={item.id}/>
+      <PageView page="item-guesser"/>
+    </>
   );
 }
 

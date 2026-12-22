@@ -11,6 +11,7 @@ import { cache } from '@/lib/cache';
 import { Trans } from '@/components/I18n/Trans';
 import type { Type } from '@/components/Item/ItemType.types';
 import { createMetadata } from '@/lib/metadata';
+import { PageView } from '@/components/PageView/PageView';
 
 const getSkins = cache(async () => {
   const db = await database();
@@ -55,6 +56,7 @@ async function SkinPage() {
           </li>
         ))}
       </ItemList>
+      <PageView page="skins"/>
     </>
   );
 }

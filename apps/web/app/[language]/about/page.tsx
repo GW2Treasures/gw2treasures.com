@@ -7,6 +7,7 @@ import { Table } from '@gw2treasures/ui/components/Table/Table';
 import { createMetadata } from '@/lib/metadata';
 import { getBaseUrl } from '@/lib/url';
 import Link from 'next/link';
+import { PageView } from '@/components/PageView/PageView';
 
 export default async function AboutPage() {
   const baseUrl = await getBaseUrl();
@@ -55,6 +56,7 @@ export default async function AboutPage() {
       <Headline id="branding">Branding</Headline>
       <p>See the <Link href="/about/branding">branding guidelines</Link> if you want to refer to gw2treasures.com in your content.</p>
 
+      <PageView page="about"/>
     </HeroLayout>
   );
 }

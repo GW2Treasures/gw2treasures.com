@@ -7,6 +7,7 @@ import { ExternalLink } from '@gw2treasures/ui/components/Link/ExternalLink';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { Table } from '@gw2treasures/ui/components/Table/Table';
 import { createMetadata } from '@/lib/metadata';
+import { PageView } from '@/components/PageView/PageView';
 
 const htmlExample = `<img
   src="https://icons-gw2.darthmaim-cdn.com/9D94B96446F269662F6ACC2531394A06C0E03951/947657-32px.png"
@@ -97,6 +98,7 @@ export default function DeveloperIconsPage() {
         </tbody>
       </Table>
 
+      <PageView page="dev/icons"/>
     </HeroLayout>
   );
 }

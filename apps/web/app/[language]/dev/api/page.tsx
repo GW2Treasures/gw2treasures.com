@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { Notice } from '@gw2treasures/ui/components/Notice/Notice';
 import ogImage from './api-og.png';
 import { createMetadata } from '@/lib/metadata';
+import { PageView } from '@/components/PageView/PageView';
 
 const exampleCodeFetchWithAuthorizationHeader =
 // eslint-disable-next-line @stylistic/indent
@@ -290,6 +291,7 @@ export default async function DeveloperIconsPage() {
           </tr>
         </tbody>
       </Table>
+      <PageView page="dev/api"/>
     </HeroLayout>
   );
 }

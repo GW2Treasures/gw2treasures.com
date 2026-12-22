@@ -14,6 +14,7 @@ import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { createDataTable } from '@gw2treasures/ui/components/Table/DataTable';
 import { AccountWalletCell } from './account-data';
 import { createMetadata } from '@/lib/metadata';
+import { PageView } from '@/components/PageView/PageView';
 
 const requiredScopes = [Scope.GW2_Wallet];
 
@@ -51,6 +52,7 @@ export default async function CurrencyPage() {
           {({ id }) => <Gw2AccountBodyCells requiredScopes={requiredScopes}><AccountWalletCell currencyId={id}/></Gw2AccountBodyCells>}
         </Currencies.DynamicColumns>
       </Currencies.Table>
+      <PageView page="currency"/>
     </HeroLayout>
   );
 }

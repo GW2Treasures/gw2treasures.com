@@ -13,6 +13,7 @@ import { LinkButton } from '@gw2treasures/ui/components/Form/Button';
 import { CopyButton } from '@gw2treasures/ui/components/Form/Buttons/CopyButton';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { createDataTable } from '@gw2treasures/ui/components/Table/DataTable';
+import { PageView } from '@/components/PageView/PageView';
 
 const after = new Date('2023-01-01T00:00:00.000Z');
 const afterAchievements = new Date('2024-03-28T00:00:00.000Z');
@@ -147,6 +148,7 @@ export default async function LyeRemovedFromApi() {
         <Skills.Column id="createdAt" title="Added at" fixed small sortBy="createdAt">{({ createdAt }) => <FormatDate date={createdAt}/>}</Skills.Column>
         <Skills.Column id="removedAt" title="Removed at" fixed small sortBy={({ current_en }) => current_en.createdAt}>{({ current_en }) => <FormatDate date={current_en.createdAt}/>}</Skills.Column>
       </Skills.Table>
+      <PageView page="lye/removed-from-api"/>
     </PageLayout>
   );
 }

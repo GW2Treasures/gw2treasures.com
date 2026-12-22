@@ -8,13 +8,17 @@ import { localizedName, type LocalizedEntity } from '@/lib/localizedName';
 import { isDefined } from '@gw2treasures/helper/is';
 import { createMetadata } from '@/lib/metadata';
 import { getLanguage } from '@/lib/translate';
+import { PageView } from '@/components/PageView/PageView';
 
 export default async function DashboardPage({ searchParams }: PageProps<'/[language]/dashboard'>) {
   const { columns } = await searchParams;
   const initialColumns = await loadColumns(decodeColumns(columns));
 
   return (
-    <Dashboard initialColumns={initialColumns}/>
+    <>
+      <Dashboard initialColumns={initialColumns}/>
+      <PageView page="dashboard"/>
+    </>
   );
 }
 

@@ -3,6 +3,7 @@
 import { arrow, autoUpdate, flip, FloatingPortal, offset, type Placement, shift, useDismiss, useFloating, useFocus, useHover, useInteractions, useRole, useTransitionStyles, FloatingArrow } from '@floating-ui/react';
 import { cloneElement, type FC, type ReactNode, useRef, useState, isValidElement } from 'react';
 import { unwrapLazy } from '../../lib/react';
+import { useCloseOnHide } from '../../lib/hooks/close-on-hide';
 import styles from './Tip.module.css';
 
 export interface TipProps {
@@ -14,6 +15,9 @@ export interface TipProps {
 export const Tip: FC<TipProps> = ({ children, tip, preferredPlacement = 'top' }) => {
   const [open, setOpen] = useState(false);
   const arrowRef = useRef<SVGSVGElement>(null);
+
+  // don't show the tip again when navigating back to the page
+  useCloseOnHide(setOpen);
 
   const { refs, context, floatingStyles } = useFloating({
     open,

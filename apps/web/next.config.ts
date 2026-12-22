@@ -2,6 +2,13 @@ import type { NextConfig } from 'next';
 import path from 'node:path';
 
 const nextConfig: NextConfig = {
+  // enable cache components (`use cache`, partial prerendering)
+  cacheComponents: true,
+
+  // keep the previous `<Link>` prefetch behavior until partial prefetching is adopted separately
+  // https://nextjs.org/docs/app/guides/adopting-partial-prefetching
+  partialPrefetching: false,
+
   // publish as standalone docker images
   output: 'standalone',
 

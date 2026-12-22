@@ -1,6 +1,7 @@
 import { Table, type HeaderCellProps } from './Table';
 import { type FC, type Key, type ReactElement, type ReactNode } from 'react';
 import 'server-only';
+import { io } from 'next/cache';
 import { DataTableClient, DataTableClientCell, DataTableClientColumn, DataTableClientColumnSelection, DataTableClientRow, DataTableClientRows, DataTableDynamicClientColumn } from './DataTable.client';
 import { isDefined, isTruthy } from '@gw2treasures/helper/is';
 import type { Comparable, ComparableProperties } from './comparable-properties';
@@ -63,7 +64,10 @@ export type DataTable<T> = {
 };
 
 export function createDataTable<T>(rows: T[], getRowKey: (row: T, index: number) => Key): DataTable<T> {
-  const datatableId = crypto.randomUUID();
+  // TODO(cache-components): use a stable id, so tables can be prerendered.
+  //   `crypto.randomUUID()` is not allowed while prerendering, so wait for the request (`io()`) before generating the id.
+  let datatableId: Promise<string> | undefined;
+  const getDatatableId = () => datatableId ??= io().then(() => crypto.randomUUID());
 
   const Column: FC<DataTableColumnProps<T>> = () => {
     throw new Error('Only use DataTable.Column inside of DataTable.Table');
@@ -72,8 +76,8 @@ export function createDataTable<T>(rows: T[], getRowKey: (row: T, index: number)
     throw new Error('Only use DataTable.DynamicColumns inside of DataTable.Table');
   };
 
-  const ColumnSelection: FC<DataTableColumnSelectionProps> = ({ children, reset }) => {
-    return <DataTableClientColumnSelection id={datatableId} reset={reset}>{children}</DataTableClientColumnSelection>;
+  const ColumnSelection: FC<DataTableColumnSelectionProps> = async ({ children, reset }) => {
+    return <DataTableClientColumnSelection id={await getDatatableId()} reset={reset}>{children}</DataTableClientColumnSelection>;
   };
 
   const Footer: FC<DataTableFooterProps> = ({ children }) => {
@@ -85,7 +89,7 @@ export function createDataTable<T>(rows: T[], getRowKey: (row: T, index: number)
   }
 
   return {
-    Table: function DataTable({ children, rowFilter, collapsed = false, ...props }: DataTableProps<T>) {
+    Table: async function DataTable({ children, rowFilter, collapsed = false, ...props }: DataTableProps<T>) {
       const columnsOrFooter = children.filter(isTruthy);
 
       const footer = columnsOrFooter.filter(({ type }) => type === Footer);
@@ -114,7 +118,7 @@ export function createDataTable<T>(rows: T[], getRowKey: (row: T, index: number)
       );
 
       return (
-        <DataTableClient id={datatableId} columns={columns.map((column) => ({ id: column.props.id, title: <>{column.props.title}</>, hidden: !!column.props.hidden, fixed: !!column.props.fixed }))} {...props}>
+        <DataTableClient id={await getDatatableId()} columns={columns.map((column) => ({ id: column.props.id, title: <>{column.props.title}</>, hidden: !!column.props.hidden, fixed: !!column.props.fixed }))} {...props}>
           <Table>
             <thead>
               <tr>

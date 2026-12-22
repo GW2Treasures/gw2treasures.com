@@ -3,6 +3,7 @@
 import { autoUpdate, flip, FloatingPortal, offset, shift, useClick, useClientPoint, useDismiss, useFloating, useHover, useInteractions, useMergeRefs, useRole, useTransitionStyles } from '@floating-ui/react';
 import { Children, cloneElement, type FC, type ReactElement, type ReactNode, useMemo, useState, type HTMLProps } from 'react';
 import { unwrapLazy } from '@gw2treasures/ui/lib/react';
+import { useCloseOnHide } from '@gw2treasures/ui/lib/hooks/close-on-hide';
 import styles from './Tooltip.module.css';
 
 export interface TooltipProps {
@@ -12,6 +13,9 @@ export interface TooltipProps {
 
 export const Tooltip: FC<TooltipProps> = ({ children, content }) => {
   const [open, setOpen] = useState(false);
+
+  // don't show the tooltip again when navigating back to the page
+  useCloseOnHide(setOpen);
 
   const { refs, context, floatingStyles } = useFloating({
     open,

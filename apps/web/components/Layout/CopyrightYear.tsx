@@ -1,7 +1,11 @@
+import { cacheLife } from 'next/cache';
 import type { FC } from 'react';
 
-/** Renders the current year. */
-export const CopyrightYear: FC = () => {
-  // TODO(cache-components): add `'use cache'` + `cacheLife('hours')`, because `new Date()` is not allowed while prerendering
+/** Renders the current year. Cached, so it can be part of the static shell. */
+// eslint-disable-next-line require-await -- `'use cache'` requires an async function
+export const CopyrightYear: FC = async () => {
+  'use cache';
+  cacheLife('hours');
+
   return new Date().getFullYear();
 };

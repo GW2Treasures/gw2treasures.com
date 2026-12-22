@@ -6,6 +6,7 @@ import { toJsxRuntime } from 'hast-util-to-jsx-runtime';
 import '@wooorm/starry-night/style/both';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { cacheLife } from 'next/cache';
 
 interface HighlightProps {
   code: string,
@@ -25,7 +26,12 @@ const starryNightPromise = createStarryNight(common, {
   getOnigurumaUrlFs: () => pathToFileURL(join(process.cwd(), 'node_modules/vscode-oniguruma/release/onig.wasm')),
 });
 
-const HighlightAsync: FC<HighlightProps> = async ({ code, language }) => {
+async function HighlightAsync({ code, language }: HighlightProps) {
+  // the output only depends on the props.
+  // This also allows starry-night to read the current time, which is not allowed while prerendering outside of `'use cache'`
+  'use cache';
+  cacheLife('max');
+
   const starryNight = await starryNightPromise;
 
   const scope = starryNight.flagToScope(language);
@@ -38,5 +44,5 @@ const HighlightAsync: FC<HighlightProps> = async ({ code, language }) => {
   const reactNode = toJsxRuntime(tree, { Fragment, jsx, jsxs });
 
   return reactNode;
-};
+}
 

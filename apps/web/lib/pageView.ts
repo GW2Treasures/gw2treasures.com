@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { headers } from 'next/headers';
+import { navigation } from 'next/cache';
 import { database } from './database';
 import { now } from './now';
 
@@ -16,8 +17,9 @@ interface PageView {
  * so reading the request headers doesn't make the whole page dynamic.
  */
 export const pageView = cache(async function pageView(page: string, pageId?: number) {
-  // TODO(cache-components): add `await navigation()` (from `next/cache`) here,
-  //   so page views are never rendered as part of an App Shell / per-link prefetch with `partialPrefetching`
+  // only render on navigation, so page views are never part of an App Shell / per-link prefetch with `partialPrefetching`
+  await navigation();
+
   const header = await headers();
 
   // don't log page views for bots and prefetch requests

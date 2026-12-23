@@ -6,11 +6,8 @@ import Link from 'next/link';
 import styles from './page.module.css';
 import { createMetadata } from '@/lib/metadata';
 import { now } from '@/lib/now';
-
-// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
-// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
-// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
-export const instant = false;
+import { Skeleton } from '@/components/Skeleton/Skeleton';
+import { Suspense, type ReactNode } from 'react';
 
 async function getStatus() {
   const db = await database();
@@ -27,39 +24,75 @@ async function getStatus() {
   ]);
 }
 
-export default async function StatusPage() {
-  const [queuedJobs, apiTotal, apiErrors, apiSlow, [dbTotal]] = await getStatus();
+export default function StatusPage() {
+  return (
+    <HeroLayout hero={<Headline id="status">Status</Headline>} color="#2c8566">
+      <Suspense fallback={<StatusRows/>}>
+        <LoadedStatusRows/>
+      </Suspense>
+    </HeroLayout>
+  );
+}
+
+async function LoadedStatusRows() {
+  const status = await getStatus();
+
+  return <StatusRows status={status}/>;
+}
+
+const apiErrorThreshold = 0.1;
+const apiSlowThreshold = 0.1;
+
+function StatusRows({ status }: { status?: Awaited<ReturnType<typeof getStatus>> }) {
+  if(!status) {
+    return (
+      <>
+        <StatusRow href="/status/jobs" title="Job Queue"/>
+        <StatusRow href="/status/api" title="Guild Wars 2 API"/>
+        <StatusRow href="/status/database" title="Database"/>
+      </>
+    );
+  }
+
+  const [queuedJobs, apiTotal, apiErrors, apiSlow, [dbTotal]] = status;
 
   const apiErrorsPercentage = apiErrors / apiTotal;
   const apiSlowPercentage = apiSlow / apiTotal;
 
-  const apiErrorThreshold = 0.1;
-  const apiSlowThreshold = 0.1;
-
   return (
-    <HeroLayout hero={<Headline id="status">Status</Headline>} color="#2c8566">
-      <Link href="/status/jobs" className={styles.statusRow}>
-        <span className={queuedJobs > 25 ? styles.running : styles.success}/>
-        <span className={styles.statusTitle}>Job Queue</span>
-        <span className={styles.statusDescription}>{queuedJobs} queued jobs</span>
-      </Link>
-      <Link href="/status/api" className={styles.statusRow}>
-        <span className={apiErrorsPercentage > apiErrorThreshold ? styles.error : (apiSlowPercentage > apiSlowThreshold ? styles.running : styles.success)}/>
-        <span className={styles.statusTitle}>Guild Wars 2 API</span>
-        <span className={styles.statusDescription}>
-          {apiErrorsPercentage > apiErrorThreshold
-            ? <><FormatNumber value={apiErrors}/> errors in the last 30 minutes</>
-            : (apiSlowPercentage > apiSlowThreshold
-                ? <><FormatNumber value={apiSlow}/> slow requests in the last 30 minutes</>
-                : <><FormatNumber value={apiTotal}/> requests in the last 30 minutes</>)}
-        </span>
-      </Link>
-      <Link href="/status/database" className={styles.statusRow}>
-        <span className={styles.success}/>
-        <span className={styles.statusTitle}>Database</span>
-        <span className={styles.statusDescription}>{dbTotal.size}</span>
-      </Link>
-    </HeroLayout>
+    <>
+      <StatusRow href="/status/jobs" title="Job Queue" state={queuedJobs > 25 ? styles.running : styles.success}>
+        {queuedJobs} queued jobs
+      </StatusRow>
+      <StatusRow href="/status/api" title="Guild Wars 2 API" state={apiErrorsPercentage > apiErrorThreshold ? styles.error : (apiSlowPercentage > apiSlowThreshold ? styles.running : styles.success)}>
+        {apiErrorsPercentage > apiErrorThreshold
+          ? <><FormatNumber value={apiErrors}/> errors in the last 30 minutes</>
+          : (apiSlowPercentage > apiSlowThreshold
+              ? <><FormatNumber value={apiSlow}/> slow requests in the last 30 minutes</>
+              : <><FormatNumber value={apiTotal}/> requests in the last 30 minutes</>)}
+      </StatusRow>
+      <StatusRow href="/status/database" title="Database" state={styles.success}>
+        {dbTotal.size}
+      </StatusRow>
+    </>
+  );
+}
+
+interface StatusRowProps {
+  href: string,
+  title: ReactNode,
+  /** class of the status indicator, `undefined` while loading */
+  state?: string,
+  children?: ReactNode,
+}
+
+function StatusRow({ href, title, state, children }: StatusRowProps) {
+  return (
+    <Link href={href} className={styles.statusRow}>
+      <span className={state ?? styles.loading}/>
+      <span className={styles.statusTitle}>{title}</span>
+      <span className={styles.statusDescription}>{state ? children : <Skeleton/>}</span>
+    </Link>
   );
 }
 

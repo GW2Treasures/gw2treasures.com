@@ -18,12 +18,16 @@ export const contentSecurityPolicyMiddleware: NextMiddleware = async (request, n
     .filter((language) => language !== subdomain)
     .map((language) => withSubdomain(baseUrl, language).host);
 
-  // no nonce: it would require rendering every page dynamically, but static shells are prerendered.
+  // no nonce for our own scripts: it would require rendering every page dynamically, but static shells are prerendered.
   // There are no inline scripts instead (`experimental.externalBrowserRuntime`), and scripts have `integrity` (`experimental.sri`).
   // The only inline script left is allowed by its hash (calculated in `next.config.ts`).
-  // Development renders additional inline scripts (and needs eval), `unsafe-inline` is ignored by browsers if a hash is set.
+  // Development renders additional inline scripts (and needs eval), `unsafe-inline` is ignored by browsers if a hash or nonce is set.
+  //
+  // The per-request nonce is only for scripts injected by Cloudflare (JavaScript Detections, enabled by Bot Fight Mode):
+  // Cloudflare parses the nonce from the CSP response header and adds it to the scripts it injects.
+  // Next.js only reads a nonce from the request header, so it doesn't see this one and pages can still be prerendered.
   const scriptSrc = process.env.NODE_ENV === 'production'
-    ? process.env.CSP_NEXT_ICON_SCRIPT_HASH
+    ? `${process.env.CSP_NEXT_ICON_SCRIPT_HASH} 'nonce-${createNonce()}'`
     : '\'unsafe-inline\' \'unsafe-eval\'';
 
   // construct CSP header
@@ -50,3 +54,7 @@ export const contentSecurityPolicyMiddleware: NextMiddleware = async (request, n
 
   return response;
 };
+
+function createNonce() {
+  return btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+}

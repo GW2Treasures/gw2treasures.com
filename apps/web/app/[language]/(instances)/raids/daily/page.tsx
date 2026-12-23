@@ -17,11 +17,6 @@ import styles from './page.module.css';
 import { LinkButton } from '@gw2treasures/ui/components/Form/Button';
 import { now } from '@/lib/now';
 
-// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
-// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
-// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
-export const instant = false;
-
 export default async function RaidDailyPage({ searchParams }: PageProps<'/[language]/raids/daily'>) {
   const { date: rawDate } = await searchParams;
 

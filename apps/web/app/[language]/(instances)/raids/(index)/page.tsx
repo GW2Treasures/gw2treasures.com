@@ -25,21 +25,16 @@ import { Table } from '@gw2treasures/ui/components/Table/Table';
 import { Switch } from '@gw2treasures/ui/components/Form/Switch';
 import { Tip } from '@gw2treasures/ui/components/Tip/Tip';
 import { Fragment, type FC } from 'react';
-import { formatDate } from '../fractals/helper';
-import { getCurrentAndNextWeek } from './daily/helper';
-import { FormatDay } from './daily/format-day';
+import { formatDate } from '../../fractals/helper';
+import { getCurrentAndNextWeek } from '../daily/helper';
+import { FormatDay } from '../daily/format-day';
 import { RaidDifficulty } from './difficulty';
 import { getFilterUrl, getTypeFilter } from './filter';
 import { DailyRaidBountyCell, RaidEncounterClearCell, RaidWingClearCell, requiredScopes } from './page.client';
 import styles from './page.module.css';
-import og from './og.png';
+import og from '../og.png';
 import { LinkButton } from '@gw2treasures/ui/components/Form/Button';
 import { now } from '@/lib/now';
-
-// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
-// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
-// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
-export const instant = false;
 
 const alpha = '25';
 const RaidCategoryColor: Record<RaidId, string> = {

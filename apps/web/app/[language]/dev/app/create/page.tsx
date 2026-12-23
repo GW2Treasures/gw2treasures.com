@@ -16,6 +16,11 @@ import { reauthorize } from '@/components/Gw2Api/reauthorize';
 import { Scope } from '@gw2me/client';
 import { createMetadata } from '@/lib/metadata';
 
+// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
+// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
+// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
+export const instant = false;
+
 async function createApplication(_: FormState, data: FormData): Promise<FormState> {
   'use server';
   const db = await database();

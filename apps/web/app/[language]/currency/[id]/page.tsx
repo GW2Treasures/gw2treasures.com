@@ -24,6 +24,11 @@ import type { Currency } from '@gw2api/types/data/currency';
 import { Gw2Markup } from '@/components/Format/Gw2Markup';
 import { stripGw2Markup } from '@gw2/markup-strip';
 
+// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
+// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
+// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
+export const instant = false;
+
 const getCurrency = cache(async (id: number) => {
   const db = await database();
   if(isNaN(id)) {

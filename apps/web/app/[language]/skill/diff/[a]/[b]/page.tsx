@@ -15,6 +15,11 @@ import { createMetadata } from '@/lib/metadata';
 import type { Skill } from '@gw2api/types/data/skill';
 import { Gw2Markup } from '@/components/Format/Gw2Markup';
 
+// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
+// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
+// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
+export const instant = false;
+
 const getRevisions = cache(async (idA: string, idB: string) => {
   const db = await database();
   const [a, b] = await Promise.all([

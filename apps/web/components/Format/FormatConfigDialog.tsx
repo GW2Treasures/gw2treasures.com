@@ -73,8 +73,8 @@ export const FormatConfigDialog: FC<FormatConfigDialogProps> = ({ open, onClose 
         <div className={styles.box}>
           <MenuList>
             <div style={{ padding: 8, display: 'flex', justifyContent: 'space-between' }}>Locale <span>{locale}</span></div>
-            {/* only render the date preview while open, so `new Date()` isn't evaluated when prerendering the closed dialog */}
-            {open && <FormatDatePreview/>}
+            {/* `new Date()` is only called inside the preview component, which only renders while the dialog is mounted */}
+            <FormatDatePreview/>
             <div style={{ padding: 8, display: 'flex', justifyContent: 'space-between' }}>Number <span><FormatNumber value={1234567.89}/></span></div>
           </MenuList>
         </div>

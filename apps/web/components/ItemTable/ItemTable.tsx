@@ -6,6 +6,10 @@ import { type Signed, sign } from './query';
 import { ErrorBoundary } from 'react-error-boundary';
 import { Notice } from '@gw2treasures/ui/components/Notice/Notice';
 import { getLanguage, getTranslate, translateMany } from '@/lib/translate';
+import { Suspense } from 'react';
+import { SkeletonTable } from '../Skeleton/SkeletonTable';
+import { Trans } from '../I18n/Trans';
+import { globalDefaultColumns } from './default-columns';
 import type { AvailableColumn, AvailableColumns, ColumnModelTypes, ExtraColumn, GlobalColumnId, ItemTableQuery, OrderBy, QueryModel } from './types';
 
 export interface ItemTableProps<ExtraColumnId extends string, Model extends QueryModel> {
@@ -16,7 +20,23 @@ export interface ItemTableProps<ExtraColumnId extends string, Model extends Quer
   pageSize?: number,
 }
 
-export const ItemTable = async <ExtraColumnId extends string = never, Model extends QueryModel = 'item'>({ query, extraColumns, ...props }: ItemTableProps<ExtraColumnId, Model>) => {
+export const ItemTable = <ExtraColumnId extends string = never, Model extends QueryModel = 'item'>(props: ItemTableProps<ExtraColumnId, Model>) => {
+  // signing the query reads the `SIGNING_KEY` env variable, which is only available at runtime
+  return (
+    <Suspense fallback={<ItemTableLoading {...props}/>}>
+      <ItemTableInternal {...props}/>
+    </Suspense>
+  );
+};
+
+/** Shows the default columns, like the client component does while loading the items */
+const ItemTableLoading = <ExtraColumnId extends string = never, Model extends QueryModel = 'item'>({ defaultColumns = globalDefaultColumns, extraColumns, collapsed }: ItemTableProps<ExtraColumnId, Model>) => {
+  const columns = defaultColumns.map((id) => ({ title: extraColumns?.find((column) => column.id === id)?.title ?? <Trans id={`itemTable.column.${id as GlobalColumnId}`}/> }));
+
+  return <SkeletonTable icons columns={columns} rows={collapsed ? 5 : 3}/>;
+};
+
+const ItemTableInternal = async <ExtraColumnId extends string = never, Model extends QueryModel = 'item'>({ query, extraColumns, ...props }: ItemTableProps<ExtraColumnId, Model>) => {
   const signedQuery = await sign(query);
   const availableColumns = await getColumns(extraColumns, query.mapToItem);
   const translations = translateMany(['pagination.next', 'pagination.previous', 'chatlink.copy', 'itemTable.viewItem', 'actions'], await getLanguage());

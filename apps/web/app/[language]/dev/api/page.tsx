@@ -2,7 +2,6 @@ import { Code } from '@/components/Layout/Code';
 import { HeroLayout } from '@/components/Layout/HeroLayout';
 import { Highlight } from '@/components/Layout/Highlight';
 import { ExternalLink } from '@gw2treasures/ui/components/Link/ExternalLink';
-import { getBaseUrl } from '@/lib/url';
 import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { Table } from '@gw2treasures/ui/components/Table/Table';
 import Link from 'next/link';
@@ -10,11 +9,9 @@ import { Notice } from '@gw2treasures/ui/components/Notice/Notice';
 import ogImage from './api-og.png';
 import { createMetadata } from '@/lib/metadata';
 import { PageView } from '@/components/PageView/PageView';
-
-// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
-// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
-// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
-export const instant = false;
+import { WithBaseUrl } from '@/components/BaseUrl/WithBaseUrl';
+import { Skeleton } from '@/components/Skeleton/Skeleton';
+import { Suspense } from 'react';
 
 const exampleCodeFetchWithAuthorizationHeader =
 // eslint-disable-next-line @stylistic/indent
@@ -34,9 +31,7 @@ const containerContentsSchema =
   >
 }>`;
 
-export default async function DeveloperIconsPage() {
-  const apiUrl = await getBaseUrl('api');
-
+export default function DeveloperIconsPage() {
   return (
     <HeroLayout hero={<Headline id="api">API</Headline>} color="#2c8566" toc>
       <p>
@@ -44,7 +39,12 @@ export default async function DeveloperIconsPage() {
         for example deleted or community contributed content.
       </p>
       <p>
-        The API is available at <ExternalLink target="_blank" href={apiUrl.toString()}><Code inline>{apiUrl.toString()}</Code></ExternalLink>.
+        The API is available at{' '}
+        <Suspense fallback={<Skeleton width={200}/>}>
+          <WithBaseUrl subdomain="api">
+            {(apiUrl) => <ExternalLink target="_blank" href={apiUrl.toString()}><Code inline>{apiUrl.toString()}</Code></ExternalLink>}
+          </WithBaseUrl>
+        </Suspense>.
       </p>
 
       <Headline id="authorization">API Key</Headline>

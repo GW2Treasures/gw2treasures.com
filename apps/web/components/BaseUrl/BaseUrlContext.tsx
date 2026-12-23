@@ -4,11 +4,10 @@ import type { Language } from '@gw2treasures/database';
 import { createContext, use, type FC, type ReactNode } from 'react';
 import { localizedUrl } from '@/lib/localizedUrl';
 
-const BaseUrlContext = createContext<string | undefined>(undefined);
+const BaseUrlContext = createContext<string | Promise<string> | undefined>(undefined);
 
 export interface BaseUrlProviderProps {
-  /** The base url (`GW2T_URL`) */
-  baseUrl: string,
+  baseUrl: string | Promise<string>,
   children: ReactNode,
 }
 
@@ -25,7 +24,7 @@ export function useBaseUrl(): string {
     throw new Error('useBaseUrl must be used inside BaseUrlProvider');
   }
 
-  return baseUrl;
+  return typeof baseUrl === 'string' ? baseUrl : use(baseUrl);
 }
 
 /** Returns the absolute url of `href` on the subdomain of `language` */

@@ -73,13 +73,24 @@ export const FormatConfigDialog: FC<FormatConfigDialogProps> = ({ open, onClose 
         <div className={styles.box}>
           <MenuList>
             <div style={{ padding: 8, display: 'flex', justifyContent: 'space-between' }}>Locale <span>{locale}</span></div>
-            <div style={{ padding: 8, display: 'flex', justifyContent: 'space-between' }}>Date <FormatDate date={new Date()}/></div>
-            <div style={{ padding: 8, display: 'flex', justifyContent: 'space-between' }}>Relative Date <FormatDate relative date={new Date()}/></div>
+            {/* only render the date preview while open, so `new Date()` isn't evaluated when prerendering the closed dialog */}
+            {open && <FormatDatePreview/>}
             <div style={{ padding: 8, display: 'flex', justifyContent: 'space-between' }}>Number <span><FormatNumber value={1234567.89}/></span></div>
           </MenuList>
         </div>
       </div>
     </Dialog>
+  );
+};
+
+const FormatDatePreview: FC = () => {
+  const now = new Date();
+
+  return (
+    <>
+      <div style={{ padding: 8, display: 'flex', justifyContent: 'space-between' }}>Date <FormatDate date={now}/></div>
+      <div style={{ padding: 8, display: 'flex', justifyContent: 'space-between' }}>Relative Date <FormatDate relative date={now}/></div>
+    </>
   );
 };
 

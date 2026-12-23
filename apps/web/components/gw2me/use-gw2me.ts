@@ -1,24 +1,28 @@
 'use client';
 
-import { type FedCMRequestOptions, type Gw2MeClient } from '@gw2me/client';
+import { Gw2MeClient, type FedCMRequestOptions } from '@gw2me/client';
 import { prepareAuthRequest } from '@/app/[language]/login/login.action';
-import { createContext, use, useCallback, type FC, type ReactNode } from 'react';
-import { SilentFedCM } from './silent-fedcm';
+import { useCallback, useMemo } from 'react';
+
+export interface Gw2MeConfig {
+  /** gw2.me client id */
+  clientId: string,
+  /** gw2.me base url, or `undefined` to use the default */
+  baseUrl: string | undefined,
+}
 
 export interface FedCMTriggerOptions extends Omit<FedCMRequestOptions, 'state' | 'code_challenge' | 'code_challenge_method'> {
   returnTo?: string,
 }
 
-const FedCMContext = createContext<(options: FedCMTriggerOptions) => Promise<void>>(() => new Promise(() => {}));
+/** Returns a gw2.me client for `config` and a function to trigger a FedCM login. */
+export function useGw2Me({ clientId, baseUrl }: Gw2MeConfig) {
+  const gw2me = useMemo(
+    () => new Gw2MeClient({ client_id: clientId }, { url: baseUrl }),
+    [baseUrl, clientId]
+  );
 
-export interface FedCMProviderProps {
-  gw2me: Gw2MeClient,
-  baseUrl?: string,
-  children: ReactNode,
-}
-
-export const FedCMProvider: FC<FedCMProviderProps> = ({ gw2me, baseUrl, children }) => {
-  const trigger = useCallback(async ({ returnTo, ...requestOptions }: FedCMTriggerOptions) => {
+  const triggerFedCM = useCallback(async ({ returnTo, ...requestOptions }: FedCMTriggerOptions) => {
     // check if FedCM is supported
     if(!gw2me.fedCM.isSupported()) {
       return;
@@ -50,14 +54,5 @@ export const FedCMProvider: FC<FedCMProviderProps> = ({ gw2me, baseUrl, children
     }
   }, [baseUrl, gw2me.fedCM]);
 
-  return (
-    <FedCMContext value={trigger}>
-      {children}
-      <SilentFedCM/>
-    </FedCMContext>
-  );
-};
-
-export function useFedCM() {
-  return use(FedCMContext);
+  return { gw2me, triggerFedCM };
 }

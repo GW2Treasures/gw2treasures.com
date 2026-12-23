@@ -1,30 +1,14 @@
-import { useEffect, type FC } from 'react';
-import { useFedCM } from './fedcm-context';
-import { useUserPromise } from '../User/use-user';
-import { Scope } from '@gw2me/client';
+import 'server-only';
+import type { FC } from 'react';
+import { getGw2MeConfig } from '@/lib/gw2me';
+import { SilentFedCM } from './silent-fedcm.client';
 
-export const SilentFedCM: FC = () => {
-  const triggerFedCM = useFedCM();
-  const user = useUserPromise();
+/**
+ * Attempts a silent FedCM login if gw2.me login is configured.
+ * This reads runtime env variables, so render it inside `<Suspense>` to keep it out of the static shell.
+ */
+export const SilentFedCMLoader: FC = async () => {
+  const gw2me = await getGw2MeConfig();
 
-  useEffect(() => {
-    user.then((user) => {
-      if(user) {
-        return;
-      }
-
-      // always attempt silent login if the user is not logged in
-      console.debug('[SilentFedCM] Attempting silent login');
-      triggerFedCM({
-        returnTo: window.location.pathname + window.location.search,
-        mediation: 'silent',
-        mode: 'passive',
-        // we don't actually need to request any scopes here, because the silent login only works if the user has already authorized the app before
-        // and all previously granted scopes are always included when using FedCM (https://gw2.me/dev/docs/fed-cm)
-        scopes: [Scope.Identify],
-      });
-    });
-  });
-
-  return null;
+  return gw2me ? <SilentFedCM gw2me={gw2me}/> : null;
 };

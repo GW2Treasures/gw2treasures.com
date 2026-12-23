@@ -11,15 +11,10 @@ import Link from 'next/link';
 import { FlexRow } from '@gw2treasures/ui/components/Layout/FlexRow';
 import { Form, type FormState } from '@gw2treasures/ui/components/Form/Form';
 import { getLoginUrlWithReturnTo } from '@/lib/login-url';
-import { cache } from 'react';
+import { cache, Suspense } from 'react';
 import { reauthorize } from '@/components/Gw2Api/reauthorize';
 import { Scope } from '@gw2me/client';
 import { createMetadata } from '@/lib/metadata';
-
-// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
-// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
-// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
-export const instant = false;
 
 async function createApplication(_: FormState, data: FormData): Promise<FormState> {
   'use server';
@@ -60,38 +55,66 @@ const getUserAndEmail = cache(async function getUserAndEmail() {
   return { user, email };
 });
 
-export default async function DevAppCreatePage() {
-  const { user, email } = await getUserAndEmail();
-
+export default function DevAppCreatePage() {
   return (
     <PageLayout>
       <Headline id="create">Create Application</Headline>
-      {!user && (
-        <Notice type="warning">You need to <Link href={await getLoginUrlWithReturnTo([Scope.Email])}>Login</Link> to create applications.</Notice>
-      )}
-      {user && !email?.emailVerified && (
-        <form action={reauthorize.bind(null, [Scope.Email], 'consent')}>
-          <Notice type="warning">You need to add a verified email address on gw2.me and authorize gw2treasures.com in order to create applications. <SubmitButton icon="gw2me-outline">Authorize</SubmitButton></Notice>
-        </form>
-      )}
+
+      <Suspense>
+        <LoginNotice/>
+      </Suspense>
 
       <p>
         You can create applications to access gw2treasures.com APIs.
       </p>
 
-      {user && email?.emailVerified && (
-        <Form action={createApplication}>
-          <Label label="Name">
-            <TextInput name="name"/>
-          </Label>
-
-          <FlexRow>
-            <SubmitButton type="submit" icon="add">Create Application</SubmitButton>
-          </FlexRow>
-        </Form>
-      )}
+      <Suspense fallback={<CreateApplicationForm loading/>}>
+        <AsyncCreateApplicationForm/>
+      </Suspense>
     </PageLayout>
   );
+}
+
+async function LoginNotice() {
+  const { user, email } = await getUserAndEmail();
+
+  if(!user) {
+    return (
+      <Notice type="warning">You need to <Link href={await getLoginUrlWithReturnTo([Scope.Email])}>Login</Link> to create applications.</Notice>
+    );
+  }
+
+  if(!email?.emailVerified) {
+    return (
+      <form action={reauthorize.bind(null, [Scope.Email], 'consent')}>
+        <Notice type="warning">You need to add a verified email address on gw2.me and authorize gw2treasures.com in order to create applications. <SubmitButton icon="gw2me-outline">Authorize</SubmitButton></Notice>
+      </form>
+    );
+  }
+
+  return null;
+}
+
+async function AsyncCreateApplicationForm() {
+  const { user, email } = await getUserAndEmail();
+
+  return <CreateApplicationForm disabled={!user || !email?.emailVerified}/>;
+}
+
+// rendered disabled while loading, or if the user is not allowed to create applications
+function CreateApplicationForm({ loading = false, disabled = loading }: { loading?: boolean, disabled?: boolean }) {
+  const fields = (
+    <>
+      <Label label="Name">
+        <TextInput name="name" disabled={disabled}/>
+      </Label>
+      <FlexRow>
+        <SubmitButton type="submit" icon={loading ? 'loading' : 'add'} disabled={disabled}>Create Application</SubmitButton>
+      </FlexRow>
+    </>
+  );
+
+  return disabled ? fields : <Form action={createApplication}>{fields}</Form>;
 }
 
 export const generateMetadata = createMetadata({

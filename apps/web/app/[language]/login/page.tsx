@@ -11,19 +11,87 @@ import { Notice } from '@gw2treasures/ui/components/Notice/Notice';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { preload } from 'react-dom';
+import { Suspense } from 'react';
+import { Checkbox } from '@gw2treasures/ui/components/Form/Checkbox';
+import { Button } from '@gw2treasures/ui/components/Form/Button';
 import { LoginButton } from './login.client';
 import styles from './page.module.css';
 
-// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
-// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
-// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
-export const instant = false;
-
 const bgImage = new URL('./login.jpg', import.meta.url).toString();
 
-export default async function LoginPage({ searchParams }: PageProps<'/[language]/login'>) {
+type LoginPageProps = PageProps<'/[language]/login'>;
+
+export default function LoginPage({ searchParams }: LoginPageProps) {
+  // preload bg image
+  preload(bgImage, { as: 'image' });
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.hero}>
+        <div className={styles.loginForm}>
+          <Suspense>
+            <LoginNotices searchParams={searchParams}/>
+          </Suspense>
+
+          <Headline id="login"><Trans id="login"/></Headline>
+
+          <p>
+            <Trans id="login.description"/>
+          </p>
+
+          <Suspense fallback={<LoginLoading/>}>
+            <Login searchParams={searchParams}/>
+          </Suspense>
+
+          <div className={styles.cookies} data-nosnippet>
+            <Icon icon="cookie"/>
+            <p><Trans id="login.cookies"/></p>
+          </div>
+        </div>
+        <aside className={styles.attribution} data-nosnippet>
+          TERRAFORM STUDIOS &copy; 2024 ArenaNet, LLC. All rights reserved.
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+/** Disabled login button shown while checking the user */
+function LoginLoading() {
+  return (
+    <>
+      <Checkbox checked disabled>
+        <span style={{ lineHeight: 1.5, position: 'relative', top: -1 }} data-nosnippet><Trans id="login.grant-all"/></span>
+      </Checkbox>
+      <Button icon="loading" disabled className={styles.loginButton}>
+        <Trans id="login.button"/>
+      </Button>
+    </>
+  );
+}
+
+async function LoginNotices({ searchParams }: Pick<LoginPageProps, 'searchParams'>) {
+  const { error } = await searchParams;
+
+  // check if cookie exist to show logout message
+  const showLogoutMessage = await hasLogoutCookie();
+
+  return (
+    <>
+      {error !== undefined && (
+        <Notice type="error">Unknown error</Notice>
+      )}
+
+      {showLogoutMessage && (
+        <Notice><Trans id="logout.success"/></Notice>
+      )}
+    </>
+  );
+}
+
+async function Login({ searchParams }: Pick<LoginPageProps, 'searchParams'>) {
   const language = await getLanguage();
-  const { returnTo: returnToParam, scopes: scopesParam, error } = await searchParams;
+  const { returnTo: returnToParam, scopes: scopesParam } = await searchParams;
   const returnTo = Array.isArray(returnToParam) ? returnToParam[0] : returnToParam;
 
   // get user
@@ -37,52 +105,22 @@ export default async function LoginPage({ searchParams }: PageProps<'/[language]
   // parse scopes
   const scopes = parseScopesOrDefault(scopesParam);
 
-  // check if cookie exist to show logout message
-  const cookieStore = await cookies();
-  const showLogoutMessage = cookieStore.has('logout');
-
   // get gw2.me config (`undefined` if gw2.me login is not configured)
   const gw2me = await getGw2MeConfig();
 
-  // preload bg image
-  preload(bgImage, { as: 'image' });
+  if(!gw2me) {
+    return <Notice type="warning">Login is not configured on this server.</Notice>;
+  }
 
   return (
-    <div className={styles.page}>
-      <div className={styles.hero}>
-        <div className={styles.loginForm}>
-          {error !== undefined && (
-            <Notice type="error">Unknown error</Notice>
-          )}
-
-          {showLogoutMessage && (
-            <Notice><Trans id="logout.success"/></Notice>
-          )}
-
-          <Headline id="login"><Trans id="login"/></Headline>
-
-          <p>
-            <Trans id="login.description"/>
-          </p>
-
-          {gw2me ? (
-            <LoginButton gw2me={gw2me} scopes={scopes} returnTo={returnTo} logout={showLogoutMessage}
-              translations={translateMany(['login.button', 'login.grant-all', 'login.grant-all.hint'], language)}/>
-          ) : (
-            <Notice type="warning">Login is not configured on this server.</Notice>
-          )}
-
-          <div className={styles.cookies} data-nosnippet>
-            <Icon icon="cookie"/>
-            <p><Trans id="login.cookies"/></p>
-          </div>
-        </div>
-        <aside className={styles.attribution} data-nosnippet>
-          TERRAFORM STUDIOS &copy; 2024 ArenaNet, LLC. All rights reserved.
-        </aside>
-      </div>
-    </div>
+    <LoginButton gw2me={gw2me} scopes={scopes} returnTo={returnTo} logout={await hasLogoutCookie()}
+      translations={translateMany(['login.button', 'login.grant-all', 'login.grant-all.hint'], language)}/>
   );
+}
+
+async function hasLogoutCookie() {
+  const cookieStore = await cookies();
+  return cookieStore.has('logout');
 }
 
 export const generateMetadata = createMetadata(async () => {

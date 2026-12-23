@@ -24,6 +24,11 @@
   background: var(--color-background-light);
 }
 
+.input:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
 .input[type="number"] {
   width: 128px;
 }

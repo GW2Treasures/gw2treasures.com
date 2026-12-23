@@ -14,8 +14,8 @@ import { Gw2ApiProvider } from '@/components/Gw2Api/Gw2ApiProvider';
 import { UserProvider } from '@/components/User/UserProvider';
 import { DataTableContext } from '@gw2treasures/ui/components/Table/DataTableContext';
 import type { Viewport } from 'next';
-import { Gw2MeProvider } from '@/components/gw2me/gw2me-context';
-import { getGw2MeClientId, getGw2MeUrl } from '@/lib/gw2me';
+import { Suspense } from 'react';
+import { SilentFedCMLoader } from '@/components/gw2me/silent-fedcm';
 import { AchievementProgressTypeProvider } from '@/components/Achievement/AchievementProgressTypeContext';
 import { getLanguage } from '@/lib/translate';
 import { Language } from '@gw2treasures/database';
@@ -48,12 +48,11 @@ const wotfard = localFont({
 });
 
 export default async function RootLayout({ children, modal }: LayoutProps<'/[language]'>) {
-  const [language, baseUrl, gw2meClientId, gw2meUrl] = await Promise.all([
-    getLanguage(),
-    getBaseUrl(),
-    getGw2MeClientId(),
-    getGw2MeUrl(),
-  ]);
+  const language = await getLanguage();
+
+  // `GW2T_URL` is only available at runtime, so don't await it here (that would make the whole layout dynamic).
+  // The promise is passed down and only awaited by the components that need the base url.
+  const baseUrl = getBaseUrl().then(String);
 
   return (
     <html lang={language} className={cx(bitter.variable, wotfard.variable)}>
@@ -61,21 +60,22 @@ export default async function RootLayout({ children, modal }: LayoutProps<'/[lan
         <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#b7000d"/>
       </head>
       <body>
-        <BaseUrlProvider baseUrl={baseUrl.toString()}>
+        <BaseUrlProvider baseUrl={baseUrl}>
           <I18nProvider language={language}>
             <SynchronizedTimeProvider>
               <FormatProvider>
                 <ItemTableContext global id="global">
                   <DataTableContext>
                     <UserProvider>
-                      <Gw2MeProvider clientId={gw2meClientId} baseUrl={gw2meUrl}>
-                        <Gw2ApiProvider>
-                          <AchievementProgressTypeProvider>
-                            <Layout language={language}>{children}</Layout>
-                            {modal}
-                          </AchievementProgressTypeProvider>
-                        </Gw2ApiProvider>
-                      </Gw2MeProvider>
+                      <Gw2ApiProvider>
+                        <AchievementProgressTypeProvider>
+                          <Layout language={language}>{children}</Layout>
+                          {modal}
+                        </AchievementProgressTypeProvider>
+                      </Gw2ApiProvider>
+                      <Suspense fallback={null}>
+                        <SilentFedCMLoader/>
+                      </Suspense>
                     </UserProvider>
                   </DataTableContext>
                 </ItemTableContext>

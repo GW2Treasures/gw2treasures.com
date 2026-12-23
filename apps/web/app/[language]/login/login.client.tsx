@@ -1,7 +1,6 @@
 'use client';
 
-import { useFedCM } from '@/components/gw2me/fedcm-context';
-import { useGw2MeClient } from '@/components/gw2me/gw2me-context';
+import { useGw2Me, type Gw2MeConfig } from '@/components/gw2me/use-gw2me';
 import { Scope } from '@gw2me/client';
 import { SubmitButton } from '@gw2treasures/ui/components/Form/Buttons/SubmitButton';
 import { useCallback, useEffect, useRef, useState, type FC, type FormEventHandler } from 'react';
@@ -29,6 +28,7 @@ const fullScopes = [
 ];
 
 export interface LoginButtonProps {
+  gw2me: Gw2MeConfig,
   scopes: Scope[],
   returnTo?: string,
 
@@ -37,17 +37,16 @@ export interface LoginButtonProps {
   translations: TranslationSubset<'login.button' | 'login.grant-all' | 'login.grant-all.hint'>,
 }
 
-export const LoginButton: FC<LoginButtonProps> = ({ scopes, returnTo, logout, translations }) => {
+export const LoginButton: FC<LoginButtonProps> = ({ gw2me: gw2meConfig, scopes, returnTo, logout, translations }) => {
   const form = useRef<HTMLFormElement>(null);
   const [error, setError] = useState(false);
 
-  const gw2me = useGw2MeClient();
-  const triggerFedCM = useFedCM();
+  const { gw2me, triggerFedCM } = useGw2Me(gw2meConfig);
   const [fullPermissions, setFullPermissions] = useState(true);
 
   useEffect(() => {
     // check if FedCM is supported
-    if(gw2me?.fedCM.isSupported()) {
+    if(gw2me.fedCM.isSupported()) {
       // if the user got to the login page by logging out, prevent silent FedCM and return to not attempt passive login
       if(logout) {
         navigator.credentials.preventSilentAccess();
@@ -66,11 +65,11 @@ export const LoginButton: FC<LoginButtonProps> = ({ scopes, returnTo, logout, tr
 
       return () => abort.abort();
     }
-  }, [fullPermissions, gw2me?.fedCM, logout, returnTo, scopes, triggerFedCM]);
+  }, [fullPermissions, gw2me.fedCM, logout, returnTo, scopes, triggerFedCM]);
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = useCallback((e) => {
     // only handle submit if FedCM is supported and we did not run into an error earlier
-    if(!gw2me?.fedCM.isSupported() || error) {
+    if(!gw2me.fedCM.isSupported() || error) {
       return;
     }
 
@@ -91,7 +90,7 @@ export const LoginButton: FC<LoginButtonProps> = ({ scopes, returnTo, logout, tr
         form.current?.requestSubmit();
       }
     });
-  }, [error, fullPermissions, gw2me?.fedCM, returnTo, scopes, triggerFedCM]);
+  }, [error, fullPermissions, gw2me.fedCM, returnTo, scopes, triggerFedCM]);
 
   return (
     <>

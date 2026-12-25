@@ -5,7 +5,9 @@
   flex-wrap: wrap;
 }
 
-.headline:first-child {
+.headline:first-child,
+/* React inserts a <template> in front of streamed Suspense fallbacks */
+template:first-child + .headline {
   margin-top: 0;
 }
 

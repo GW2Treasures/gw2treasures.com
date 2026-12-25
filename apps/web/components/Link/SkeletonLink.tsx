@@ -15,7 +15,8 @@ export const SkeletonLink: FC<SkeletonLinkProps> = ({ icon = 32 }) => {
   }
 
   return (
-    <div className={styles.link}>
+    // without text the baseline would be at the bottom, which adds space for descenders below the link
+    <div className={styles.link} style={{ verticalAlign: 'top' }}>
       <Skeleton width={icon} height={icon}/>
       <Skeleton/>
     </div>

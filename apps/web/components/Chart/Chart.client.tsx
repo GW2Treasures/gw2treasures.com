@@ -107,7 +107,7 @@ const ChartInternal: FC<ChartProps & { width: number }> = ({ lines, valueDomain,
           ))}
         </Group>
 
-        {tooltipOpen && tooltipData && tooltipLeft && (
+        {tooltipOpen && tooltipData && tooltipData.length > 0 && tooltipLeft && (
           <g>
             <Line
               from={{ x: tooltipLeft, y: margin.top }}
@@ -142,7 +142,7 @@ const ChartInternal: FC<ChartProps & { width: number }> = ({ lines, valueDomain,
           onMouseLeave={() => hideTooltip()}/>
       </svg>
 
-      {tooltipOpen && tooltipData && (
+      {tooltipOpen && tooltipData && tooltipData.length > 0 && (
         <>
           <Tooltip
             top={yMax + margin.top - 4}
@@ -151,7 +151,7 @@ const ChartInternal: FC<ChartProps & { width: number }> = ({ lines, valueDomain,
             className={tipStyles.tip}
             style={{ textAlign: 'center', transform: 'translateX(-50%)', minWidth: 72 }}
           >
-            <FormatDate date={tooltipData?.[0].entry.time}/>
+            <FormatDate date={tooltipData[0].entry.time}/>
           </Tooltip>
           <TooltipWithBounds
             top={tooltipTop}

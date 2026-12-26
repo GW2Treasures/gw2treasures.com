@@ -1,9 +1,9 @@
 import { getDateOrFallback } from '../../fractals/helper';
 
-export function getCanonicalUrl(date?: string): string {
-  const parsedDate = getDateOrFallback(date);
+export function getCanonicalUrl(date: string | undefined, today: string): string {
+  const parsedDate = getDateOrFallback(date, today);
 
-  return parsedDate !== getDateOrFallback(undefined)
+  return parsedDate !== today
     ? `/raids/daily?date=${parsedDate}`
     : '/raids/daily';
 }

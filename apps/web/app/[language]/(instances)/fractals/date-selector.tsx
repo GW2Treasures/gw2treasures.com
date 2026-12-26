@@ -22,7 +22,7 @@ export const DateSelector: FC<DateSelectorProps> = ({ tier, date }) => {
       return;
     }
 
-    const url = getCanonicalUrl(tier, formatDate(new Date(value)));
+    const url = getCanonicalUrl(tier, formatDate(new Date(value)), formatDate(new Date()));
     startTransition(() => router.replace(url));
   }, [router, tier]);
 

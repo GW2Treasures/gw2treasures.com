@@ -54,7 +54,7 @@ export default async function FractalsPage({ searchParams }: PageProps<'/[langua
   const achievements = groupById(await getAchievements(achievementIds));
 
   const today = formatDate(await now());
-  const date = getDateOrFallback(Array.isArray(rawDate) ? rawDate[0] : rawDate);
+  const date = getDateOrFallback(Array.isArray(rawDate) ? rawDate[0] : rawDate, today);
   const parsedDate = new Date(date);
   const tierString = getTierOrFallback(Array.isArray(rawTier) ? rawTier[0] : rawTier);
   const tier =
@@ -112,12 +112,12 @@ export default async function FractalsPage({ searchParams }: PageProps<'/[langua
         <label style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
           <Trans id="fractals.daily"/>:
           <Switch>
-            <Switch.Control type="link" replace active={tierString === 'cm'} href={getCanonicalUrl('cm', date)}>T4&#x202F;+&#x202F;CM</Switch.Control>
-            <Switch.Control type="link" replace active={tierString === '4'} href={getCanonicalUrl('4', date)}>T4</Switch.Control>
-            <Switch.Control type="link" replace active={tierString === '3'} href={getCanonicalUrl('3', date)}>T3</Switch.Control>
-            <Switch.Control type="link" replace active={tierString === '2'} href={getCanonicalUrl('2', date)}>T2</Switch.Control>
-            <Switch.Control type="link" replace active={tierString === '1'} href={getCanonicalUrl('1', date)}>T1</Switch.Control>
-            <Switch.Control type="link" replace active={tierString === 'all'} href={getCanonicalUrl('all', date)}><Trans id="fractals.tier.all"/></Switch.Control>
+            <Switch.Control type="link" replace active={tierString === 'cm'} href={getCanonicalUrl('cm', date, today)}>T4&#x202F;+&#x202F;CM</Switch.Control>
+            <Switch.Control type="link" replace active={tierString === '4'} href={getCanonicalUrl('4', date, today)}>T4</Switch.Control>
+            <Switch.Control type="link" replace active={tierString === '3'} href={getCanonicalUrl('3', date, today)}>T3</Switch.Control>
+            <Switch.Control type="link" replace active={tierString === '2'} href={getCanonicalUrl('2', date, today)}>T2</Switch.Control>
+            <Switch.Control type="link" replace active={tierString === '1'} href={getCanonicalUrl('1', date, today)}>T1</Switch.Control>
+            <Switch.Control type="link" replace active={tierString === 'all'} href={getCanonicalUrl('all', date, today)}><Trans id="fractals.tier.all"/></Switch.Control>
           </Switch>
         </label>
         <label style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
@@ -165,11 +165,12 @@ export default async function FractalsPage({ searchParams }: PageProps<'/[langua
 export const generateMetadata = createMetadata<PageProps<'/[language]/fractals'>>(async ({ searchParams }) => {
   const language = await getLanguage();
   const { tier, date } = await searchParams;
+  const today = formatDate(await now());
   const t = getTranslate(language);
 
   return {
     title: t('fractals'),
-    url: getCanonicalUrl(getTierOrFallback(Array.isArray(tier) ? tier[0] : tier), Array.isArray(date) ? date[0] : date),
+    url: getCanonicalUrl(getTierOrFallback(Array.isArray(tier) ? tier[0] : tier), Array.isArray(date) ? date[0] : date, today),
     description: t('fractals.description'),
     keywords: ['fractal', 'Fractals of the Mists', 't1', 't2', 't3', 't4', 'recommended', 'daily', 'challenge', 'today', 'tomorrow', 'weekend', 'agony', 'instability'],
     image: ogImage,

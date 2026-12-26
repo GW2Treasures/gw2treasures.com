@@ -9,6 +9,7 @@ export interface TextInputProps {
   placeholder?: string,
   name?: string,
   readOnly?: boolean,
+  disabled?: boolean,
   autoFocus?: boolean,
   autoComplete?: HTMLInputAutoCompleteAttribute,
   form?: string,

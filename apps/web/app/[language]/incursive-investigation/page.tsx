@@ -26,6 +26,11 @@ import { ResetTimer } from '@/components/Reset/ResetTimer';
 import { BonusEvent, getBonusEvent, isBonusEventActive } from '../bonus-event/bonus-events';
 import { PageView } from '@/components/PageView/PageView';
 
+// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
+// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
+// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
+export const instant = false;
+
 type WorldBossId =
   // | 'admiral_taidha_covington'
   | 'claw_of_jormag'

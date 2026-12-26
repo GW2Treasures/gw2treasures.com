@@ -31,6 +31,11 @@ import { jsxJoin } from '@gw2treasures/ui/lib/jsx';
 import { notFound } from 'next/navigation';
 import { Fragment } from 'react';
 
+// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
+// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
+// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
+export const instant = false;
+
 const getProfession = cache(async (id: string) => {
   const db = await database();
   const profession = await db.profession.findUnique({

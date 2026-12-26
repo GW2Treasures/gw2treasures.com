@@ -9,6 +9,11 @@ import styles from '../page.module.css';
 import { cache } from '@/lib/cache';
 import { createMetadata } from '@/lib/metadata';
 
+// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
+// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
+// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
+export const instant = false;
+
 const getJobs = cache(async () => {
   const db = await database();
   const now = new Date();

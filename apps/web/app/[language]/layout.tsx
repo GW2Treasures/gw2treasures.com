@@ -23,11 +23,6 @@ import { SynchronizedTimeProvider } from '@/components/Time/synchronized-time';
 import { getBaseUrl } from '@/lib/url';
 import { BaseUrlProvider } from '@/components/BaseUrl/BaseUrlContext';
 
-// TODO(cache-components): Opts the whole app out of static shell and navigation validation while adopting cache components.
-// Remove after the routes have been migrated one by one (wrap runtime data in `<Suspense>` or cache it with `use cache`).
-// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
-export const instant = false;
-
 // `language` is a root param, which needs to be known at build time with cache components enabled
 export function generateStaticParams() {
   return Object.values(Language).map((language) => ({ language }));

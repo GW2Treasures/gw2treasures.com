@@ -16,6 +16,11 @@ import { Table } from '@gw2treasures/ui/components/Table/Table';
 import { deleteApplication, saveApplication, updateOrigins } from './actions';
 import { createMetadata } from '@/lib/metadata';
 
+// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
+// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
+// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
+export const instant = false;
+
 async function getApplication(id: string) {
   const db = await database();
   const user = await getUser();

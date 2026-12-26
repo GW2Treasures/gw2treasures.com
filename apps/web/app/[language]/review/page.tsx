@@ -8,6 +8,11 @@ import { FormatNumber } from '@/components/Format/FormatNumber';
 import { Trans } from '@/components/I18n/Trans';
 import { createMetadata } from '@/lib/metadata';
 
+// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
+// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
+// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
+export const instant = false;
+
 const getQueues = async function getQueues() {
   const db = await database();
   const queues = await db.review.groupBy({

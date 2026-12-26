@@ -28,6 +28,9 @@ export function generateStaticParams() {
   return Object.values(Language).map((language) => ({ language }));
 }
 
+// always prefetch the static App Shell for links, never render it per visitor
+export const ensureStatic = 'shell';
+
 const bitter = Bitter({
   subsets: ['latin'],
   weight: '700',

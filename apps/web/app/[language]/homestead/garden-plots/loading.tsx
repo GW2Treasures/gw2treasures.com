@@ -1,6 +1,6 @@
 import { Skeleton } from '@/components/Skeleton/Skeleton';
 
-export default function HomesteadLoading() {
+export default function HomesteadGardenPlotsLoading() {
   return (
     <Skeleton/>
   );

@@ -1,6 +1,6 @@
 import { Skeleton } from '@/components/Skeleton/Skeleton';
 
-export default function LegendaryLoading() {
+export default function LegendaryUpgradesLoading() {
   return (
     <Skeleton/>
   );

@@ -22,11 +22,6 @@ import { Headline } from '@gw2treasures/ui/components/Headline/Headline';
 import { notFound } from 'next/navigation';
 import { PageView } from '@/components/PageView/PageView';
 
-// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
-// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
-// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
-export const instant = false;
-
 export type TraitPageProps = PageProps<'/[language]/traits/[id]'>;
 
 const getTrait = cache(async (id: number, language: Language) => {

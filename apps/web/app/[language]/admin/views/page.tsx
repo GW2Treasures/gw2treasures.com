@@ -9,11 +9,6 @@ import { Switch } from '@gw2treasures/ui/components/Form/Switch';
 import { createMetadata } from '@/lib/metadata';
 import { now } from '@/lib/now';
 
-// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
-// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
-// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
-export const instant = false;
-
 type Interval = 'hour' | 'day';
 type Days = '7' | '30';
 

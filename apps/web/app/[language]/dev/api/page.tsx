@@ -11,6 +11,11 @@ import ogImage from './api-og.png';
 import { createMetadata } from '@/lib/metadata';
 import { PageView } from '@/components/PageView/PageView';
 
+// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
+// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
+// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
+export const instant = false;
+
 const exampleCodeFetchWithAuthorizationHeader =
 // eslint-disable-next-line @stylistic/indent
 `fetch('https://api.gw2treasures.com/items', {

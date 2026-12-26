@@ -13,6 +13,11 @@ import type { Type } from '@/components/Item/ItemType.types';
 import { createMetadata } from '@/lib/metadata';
 import { PageView } from '@/components/PageView/PageView';
 
+// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
+// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
+// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
+export const instant = false;
+
 const getSkins = cache(async () => {
   const db = await database();
   const [newSkins, byTypes] = await Promise.all([

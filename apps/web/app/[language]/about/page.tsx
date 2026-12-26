@@ -9,6 +9,11 @@ import { getBaseUrl } from '@/lib/url';
 import Link from 'next/link';
 import { PageView } from '@/components/PageView/PageView';
 
+// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
+// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
+// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
+export const instant = false;
+
 export default async function AboutPage() {
   const baseUrl = await getBaseUrl();
 

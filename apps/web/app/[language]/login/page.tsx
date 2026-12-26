@@ -14,6 +14,11 @@ import { preload } from 'react-dom';
 import { LoginButton } from './login.client';
 import styles from './page.module.css';
 
+// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
+// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
+// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
+export const instant = false;
+
 const bgImage = new URL('./login.jpg', import.meta.url).toString();
 
 export default async function LoginPage({ searchParams }: PageProps<'/[language]/login'>) {

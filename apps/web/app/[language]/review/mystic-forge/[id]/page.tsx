@@ -21,6 +21,11 @@ import { Table } from '@gw2treasures/ui/components/Table/Table';
 import { createMetadata } from '@/lib/metadata';
 import { getLanguage } from '@/lib/translate';
 
+// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
+// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
+// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
+export const instant = false;
+
 const getReview = async function getReview(id: string) {
   const db = await database();
   const review = await db.review.findUnique({

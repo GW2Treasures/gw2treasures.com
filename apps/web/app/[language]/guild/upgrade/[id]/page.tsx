@@ -19,11 +19,6 @@ import { createMetadata } from '@/lib/metadata';
 import { getLanguage } from '@/lib/translate';
 import type { GuildUpgrade } from '@gw2api/types/data/guild';
 
-// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
-// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
-// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
-export const instant = false;
-
 const getGuildUpgrade = cache(async (id: number) => {
   const db = await database();
   if(isNaN(id)) {

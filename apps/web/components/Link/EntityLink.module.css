@@ -27,3 +27,16 @@
 .noRarity {
   --color-rarity: initial;
 }
+
+.skeleton {
+  /* same height as a link: one line and the vertical padding of `.name` */
+  min-height: calc(1lh + 4px);
+}
+
+.skeletonIcon {
+  flex-shrink: 0;
+}
+
+.skeletonIcon > span {
+  vertical-align: top;
+}

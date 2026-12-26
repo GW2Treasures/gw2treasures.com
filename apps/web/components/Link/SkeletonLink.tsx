@@ -1,3 +1,4 @@
+import { cx } from '@gw2treasures/ui';
 import type { FC } from 'react';
 import type { IconSize } from '@/lib/getIconUrl';
 import { Skeleton } from '../Skeleton/Skeleton';
@@ -15,10 +16,10 @@ export const SkeletonLink: FC<SkeletonLinkProps> = ({ icon = 32 }) => {
   }
 
   return (
-    // without text the baseline would be at the bottom, which adds space for descenders below the link
-    <div className={styles.link} style={{ verticalAlign: 'top' }}>
-      <Skeleton width={icon} height={icon}/>
+    // uses the same structure as `EntityLink`, so it has the same height and baseline
+    <span className={cx(styles.link, styles.skeleton)}>
+      <span className={styles.skeletonIcon}><Skeleton width={icon} height={icon}/></span>
       <Skeleton/>
-    </div>
+    </span>
   );
 };

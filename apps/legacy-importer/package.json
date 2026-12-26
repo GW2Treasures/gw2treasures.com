@@ -18,7 +18,7 @@
     "@gw2treasures/tsconfig": "workspace:*",
     "@types/node": "26.6.12",
     "eslint": "9.39.5",
-    "prisma": "7.10.1",
+    "prisma": "8.0.1",
     "typescript": "6.0.3"
   }
 }

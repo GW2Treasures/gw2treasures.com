@@ -2,7 +2,7 @@
 
 ARG node_version=26.15.1-alpine3.24@sha256:dd6f241b9c59c6b93629e3b597f4581a834bce342b9834a68cd6cb264abe113f
 # renovate: datasource=npm packageName=prisma
-ARG prisma_version=7.10.1
+ARG prisma_version=8.0.1
 
 FROM node:${node_version}
 WORKDIR /app

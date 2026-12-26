@@ -20,8 +20,8 @@ import { now } from '@/lib/now';
 export default async function RaidDailyPage({ searchParams }: PageProps<'/[language]/raids/daily'>) {
   const { date: rawDate } = await searchParams;
 
-  const date = getDateOrFallback(Array.isArray(rawDate) ? rawDate[0] : rawDate);
   const today = formatDate(await now());
+  const date = getDateOrFallback(Array.isArray(rawDate) ? rawDate[0] : rawDate, today);
   const parsedDate = new Date(date);
 
   const days = getCurrentAndNextWeek(parsedDate).map((day) => ({
@@ -71,6 +71,7 @@ export default async function RaidDailyPage({ searchParams }: PageProps<'/[langu
 export const generateMetadata = createMetadata<PageProps<'/[language]/raids/daily'>>(async ({ searchParams }) => {
   const language = await getLanguage();
   const { date } = await searchParams;
+  const today = formatDate(await now());
   const t = getTranslate(language);
 
   return {
@@ -78,6 +79,6 @@ export const generateMetadata = createMetadata<PageProps<'/[language]/raids/dail
     description: t('raids.daily.description'),
     keywords: ['raid', 'daily', 'bounty', 'bounties', 'schedule', 'calendar', 'tomorrow', 'week'],
     image: og,
-    url: getCanonicalUrl(Array.isArray(date) ? date[0] : date),
+    url: getCanonicalUrl(Array.isArray(date) ? date[0] : date, today),
   };
 });

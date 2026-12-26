@@ -7,10 +7,11 @@ export function getTierOrFallback(value: string | undefined): TierFilter {
     : '4';
 }
 
-export function getDateOrFallback(value: string | undefined): string {
+/** @param today The current date, formatted with `formatDate` */
+export function getDateOrFallback(value: string | undefined, today: string): string {
   return value && value === formatDate(new Date(value))
     ? value
-    : formatDate(new Date());
+    : today;
 }
 
 export function formatDate(date: Date) {
@@ -21,24 +22,24 @@ export function formatDate(date: Date) {
   return `${date.getUTCFullYear()}-${(date.getUTCMonth() + 1).toString().padStart(2, '0')}-${date.getUTCDate().toString().padStart(2, '0')}`;
 }
 
-export function getCanonicalSearchParams(tier?: TierFilter, date?: string): URLSearchParams {
+export function getCanonicalSearchParams(tier: TierFilter | undefined, date: string | undefined, today: string): URLSearchParams {
   const parsedTier = getTierOrFallback(tier);
-  const parsedDate = getDateOrFallback(date);
+  const parsedDate = getDateOrFallback(date, today);
 
   const canonical = new URLSearchParams();
 
   if(parsedTier !== getTierOrFallback(undefined)) {
     canonical.set('tier', parsedTier);
   }
-  if(parsedDate !== getDateOrFallback(undefined)) {
+  if(parsedDate !== today) {
     canonical.set('date', parsedDate);
   }
 
   return canonical;
 }
 
-export function getCanonicalUrl(tier?: TierFilter, date?: string): string {
-  const searchParams = getCanonicalSearchParams(tier, date);
+export function getCanonicalUrl(tier: TierFilter | undefined, date: string | undefined, today: string): string {
+  const searchParams = getCanonicalSearchParams(tier, date, today);
 
   return searchParams.size > 0
     ? `/fractals?${searchParams.toString()}`

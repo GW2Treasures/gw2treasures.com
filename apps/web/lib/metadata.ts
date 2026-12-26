@@ -29,8 +29,8 @@ export function createMetadata<Props extends PageProps<AppRoutes> | LayoutProps<
 
     // generate alternate urls
     // TODO: require `meta.url` to be set for all pages to remove fallback to dynamic `getCurrentUrl`
-    const url = await getCurrentUrl();
-    const alternates = await getAlternateUrls(meta.url ?? url.pathname, language);
+    const path = meta.url ?? (await getCurrentUrl()).pathname;
+    const alternates = await getAlternateUrls(path, language);
 
     // get metadata from parent layouts
     const parentMeta = await parent;

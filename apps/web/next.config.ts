@@ -7,9 +7,8 @@ const nextConfig: NextConfig = {
   // enable cache components (`use cache`, partial prerendering)
   cacheComponents: true,
 
-  // keep the previous `<Link>` prefetch behavior until partial prefetching is adopted separately
-  // https://nextjs.org/docs/app/guides/adopting-partial-prefetching
-  partialPrefetching: false,
+  // `<Link>` only prefetches the App Shell of a route, which is shared between all links to that route
+  partialPrefetching: true,
 
   // publish as standalone docker images
   output: 'standalone',

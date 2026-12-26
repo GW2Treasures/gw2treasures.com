@@ -5,6 +5,7 @@ import { database } from './database';
 import { cache } from 'react';
 import { UserRole } from '@gw2treasures/database';
 import { getAuthCookieSettings } from './auth/cookie';
+import { now } from './now';
 
 export interface SessionUser {
   id: string,
@@ -41,14 +42,14 @@ async function getSessionFromDb(sessionId: string | null) {
   }
 
   // get the current date
-  const now = new Date();
+  const currentTime = await now();
 
   // find matching session that is not expired,
   // update lastUsedAt timestamp,
   // and return with user data
   const [session] = await db.userSession.updateManyAndReturn({
-    where: { id: sessionId, OR: [{ expiresAt: { gte: now }}, { expiresAt: null }] },
-    data: { lastUsedAt: now },
+    where: { id: sessionId, OR: [{ expiresAt: { gte: currentTime }}, { expiresAt: null }] },
+    data: { lastUsedAt: currentTime },
     select: { expiresAt: true, user: { select: { id: true, name: true, roles: true }}},
   });
 

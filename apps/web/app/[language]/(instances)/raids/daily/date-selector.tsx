@@ -22,7 +22,7 @@ export const DateSelector: FC<DateSelectorProps> = ({ date }) => {
       return;
     }
 
-    const url = getCanonicalUrl(formatDate(new Date(value)));
+    const url = getCanonicalUrl(formatDate(new Date(value)), formatDate(new Date()));
     startTransition(() => router.replace(url));
   }, [router]);
 

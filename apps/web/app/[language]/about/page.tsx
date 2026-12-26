@@ -5,18 +5,12 @@ import { TableOfContentAnchor } from '@gw2treasures/ui/components/TableOfContent
 import { Code } from '@/components/Layout/Code';
 import { Table } from '@gw2treasures/ui/components/Table/Table';
 import { createMetadata } from '@/lib/metadata';
-import { getBaseUrl } from '@/lib/url';
 import Link from 'next/link';
 import { PageView } from '@/components/PageView/PageView';
+import { WithBaseUrl } from '@/components/BaseUrl/WithBaseUrl';
+import { Suspense, type FC, type ReactNode } from 'react';
 
-// TODO(cache-components): This page reads runtime data outside of `<Suspense>` and has no static shell yet.
-// Remove after caching the data with `use cache` or wrapping it in `<Suspense>`.
-// See https://nextjs.org/docs/app/guides/migrating-to-cache-components#adopting-incrementally
-export const instant = false;
-
-export default async function AboutPage() {
-  const baseUrl = await getBaseUrl();
-
+export default function AboutPage() {
   return (
     <HeroLayout hero={<Headline id="about">About</Headline>} toc>
       <TableOfContentAnchor id="about">About</TableOfContentAnchor>
@@ -24,8 +18,8 @@ export default async function AboutPage() {
 
       <Headline id="partner">ArenaNet Partner</Headline>
       <p>
-        gw2treasures.com is an <b>ArenaNet Partner</b>. You can support this website by buying Guild Wars 2 using our <ExternalLink href={new URL('/buy-gw2', baseUrl).toString()}>affiliate link</ExternalLink>.
-        If you want to try Guild Wars 2 for free, you can use <ExternalLink href={new URL('/try-gw2', baseUrl).toString()}>this link instead</ExternalLink>.
+        gw2treasures.com is an <b>ArenaNet Partner</b>. You can support this website by buying Guild Wars 2 using our <AffiliateLink href="/buy-gw2">affiliate link</AffiliateLink>.
+        If you want to try Guild Wars 2 for free, you can use <AffiliateLink href="/try-gw2">this link instead</AffiliateLink>.
       </p>
       <p style={{ color: 'var(--color-text-muted)', marginTop: -16, fontSize: 15 }}>
         The affiliate link works by setting a cookie in your browser, you don&apos;t need to enter a code. Please disable your adblocker to make sure the cookie is working correctly.
@@ -69,3 +63,12 @@ export default async function AboutPage() {
 export const generateMetadata = createMetadata({
   title: 'About'
 });
+
+/** Links to `href` on the base url without language subdomain */
+const AffiliateLink: FC<{ href: string, children: ReactNode }> = ({ href, children }) => (
+  <Suspense fallback={<ExternalLink href={href}>{children}</ExternalLink>}>
+    <WithBaseUrl>
+      {(baseUrl) => <ExternalLink href={new URL(href, baseUrl).toString()}>{children}</ExternalLink>}
+    </WithBaseUrl>
+  </Suspense>
+);

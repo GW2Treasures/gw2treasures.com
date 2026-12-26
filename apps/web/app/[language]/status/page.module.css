@@ -38,6 +38,11 @@
   margin-right: 8px;
 }
 
+.loading {
+  composes: status;
+  background-color: var(--color-border);
+}
+
 .queued {
   composes: status;
   background-color: #2196f3;

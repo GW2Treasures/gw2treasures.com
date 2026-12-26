@@ -25,6 +25,7 @@ import { getHistoryState, updateHistoryState } from './history-state';
 import { type ItemTableLoadOptions } from './ItemTable.actions';
 import type { Signed } from './query';
 import type { AvailableColumns, GlobalColumnId, ItemTableQuery, LoadItemsResult, QueryModel } from './types';
+import { globalDefaultColumns } from './default-columns';
 
 const LOADING = false;
 type LOADING = typeof LOADING;
@@ -37,10 +38,6 @@ export interface ItemTableProps<ExtraColumnId extends string, Model extends Quer
   pageSize?: number,
   translations: PaginationProps['translations'] & TranslationSubset<'itemTable.viewItem' | 'chatlink.copy' | 'actions'>,
 }
-
-const globalDefaultColumns: GlobalColumnId[] = [
-  'item', 'level', 'rarity', 'type', 'vendorValue',
-];
 
 export const ItemTable = <ExtraColumnId extends string = never, Model extends QueryModel = 'item'>({ query, defaultColumns = globalDefaultColumns, availableColumns, collapsed: initialCollapsed, translations, pageSize = 10 }: ItemTableProps<ExtraColumnId, Model>) => {
   type ColumnId = ExtraColumnId | GlobalColumnId;

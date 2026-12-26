@@ -8,6 +8,11 @@
   margin-top: 16px;
 }
 
+/* React inserts a <template> in front of streamed Suspense fallbacks */
+template:first-child + .container {
+  margin-top: 0;
+}
+
 .left {
   composes: container;
   justify-content: flex-start;

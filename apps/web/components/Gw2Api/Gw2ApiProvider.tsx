@@ -84,6 +84,15 @@ export const Gw2ApiProvider: FC<Gw2ApiProviderProps> = ({ children }) => {
       // store request so subsequent calls return the same promise
       accounts.current = [combinedScopes, promise];
 
+      // log the error once and forget the failed request, so the next call tries again
+      promise.catch((error) => {
+        console.error('[Gw2ApiProvider] Failed to fetch accounts', error);
+
+        if(accounts.current?.[1] === promise) {
+          accounts.current = undefined;
+        }
+      });
+
       return promise.then(filterHiddenAccounts);
     }
 

@@ -26,6 +26,6 @@ export default defineConfig({
     'process.env': {}
   },
   optimizeDeps: {
-    include: ['next/server', 'server-only']
+    include: ['next/server', 'next/navigation', 'server-only', '@gw2me/client']
   }
 });

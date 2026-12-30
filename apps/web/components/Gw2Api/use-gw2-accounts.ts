@@ -9,6 +9,7 @@ type UseGw2AccountsResult =
   | { loading: false, error: false, accounts: Gw2AccountWithHidden[], scopes: Scope[] };
 
 const loading: Gw2AccountWithHidden[] = [];
+const failed: Gw2AccountWithHidden[] = [];
 const defaultOptionalScopes: Scope[] = [];
 const defaultOptions: GetAccountsOptions = {};
 
@@ -23,12 +24,16 @@ export function useGw2Accounts(requiredScopes: Scope[], optionalScopes: Scope[] 
     const scopes = Array.from(new Set([Scope.Accounts, ...requiredScopes]));
 
     // get accounts
-    getAccounts(scopes, optionalScopes, options).then(setAccounts);
+    getAccounts(scopes, optionalScopes, options).then(setAccounts, () => setAccounts(failed));
   }, [getAccounts, optionalScopes, options, requiredScopes]);
 
   return useMemo<UseGw2AccountsResult>(() => {
     if(accounts === loading) {
       return { loading: true };
+    }
+
+    if(accounts === failed) {
+      return { loading: false, error: true };
     }
 
     return { loading: false, error: false, accounts, scopes };

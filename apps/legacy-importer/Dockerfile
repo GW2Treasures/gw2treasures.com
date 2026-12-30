@@ -2,7 +2,7 @@
 
 ARG node_version=26.15.1-alpine3.24@sha256:dd6f241b9c59c6b93629e3b597f4581a834bce342b9834a68cd6cb264abe113f
 # renovate: datasource=npm packageName=turbo
-ARG turbo_version=2.11.17
+ARG turbo_version=2.11.18
 # renovate: datasource=npm packageName=pnpm
 ARG pnpm_version=12.31.0
 
